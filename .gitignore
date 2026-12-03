@@ -5,7 +5,7 @@ frontend/node_modules/
 # Hardhat artifacts & cache
 cache/
 artifacts/
-types/
+/types/
 typechain-types/
 ignition/deployments/
 

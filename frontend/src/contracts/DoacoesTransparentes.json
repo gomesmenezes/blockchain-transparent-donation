@@ -1,0 +1,392 @@
+{
+  "contractName": "DoacoesTransparentes",
+  "chainId": 31337,
+  "rpcUrl": "http://127.0.0.1:8545",
+  "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+  "abi": [
+    {
+      "inputs": [],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "id",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "string",
+          "name": "nome",
+          "type": "string"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "meta",
+          "type": "uint256"
+        }
+      ],
+      "name": "CampanhaCriada",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "id",
+          "type": "uint256"
+        }
+      ],
+      "name": "CampanhaEncerrada",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "idCampanha",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "doador",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "valor",
+          "type": "uint256"
+        }
+      ],
+      "name": "DoacaoRegistrada",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "idCampanha",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "valor",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "string",
+          "name": "descricao",
+          "type": "string"
+        },
+        {
+          "indexed": false,
+          "internalType": "address",
+          "name": "destinatario",
+          "type": "address"
+        }
+      ],
+      "name": "GastoRegistrado",
+      "type": "event"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "_idCampanha",
+          "type": "uint256"
+        }
+      ],
+      "name": "consultarCampanha",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "uint256",
+              "name": "id",
+              "type": "uint256"
+            },
+            {
+              "internalType": "string",
+              "name": "nome",
+              "type": "string"
+            },
+            {
+              "internalType": "uint256",
+              "name": "meta",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "totalArrecadado",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "totalGasto",
+              "type": "uint256"
+            },
+            {
+              "internalType": "bool",
+              "name": "aberta",
+              "type": "bool"
+            },
+            {
+              "internalType": "uint256",
+              "name": "dataCriacao",
+              "type": "uint256"
+            }
+          ],
+          "internalType": "struct DoacoesTransparentes.Campanha",
+          "name": "",
+          "type": "tuple"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "string",
+          "name": "_nome",
+          "type": "string"
+        },
+        {
+          "internalType": "uint256",
+          "name": "_meta",
+          "type": "uint256"
+        }
+      ],
+      "name": "criarCampanha",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "_idCampanha",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "_valor",
+          "type": "uint256"
+        }
+      ],
+      "name": "doar",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "_idCampanha",
+          "type": "uint256"
+        }
+      ],
+      "name": "encerrarCampanha",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "_idCampanha",
+          "type": "uint256"
+        }
+      ],
+      "name": "listarDoacoes",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "address",
+              "name": "doador",
+              "type": "address"
+            },
+            {
+              "internalType": "uint256",
+              "name": "valor",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "data",
+              "type": "uint256"
+            }
+          ],
+          "internalType": "struct DoacoesTransparentes.Doacao[]",
+          "name": "",
+          "type": "tuple[]"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "_idCampanha",
+          "type": "uint256"
+        }
+      ],
+      "name": "listarGastos",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "uint256",
+              "name": "valor",
+              "type": "uint256"
+            },
+            {
+              "internalType": "string",
+              "name": "descricao",
+              "type": "string"
+            },
+            {
+              "internalType": "address",
+              "name": "destinatario",
+              "type": "address"
+            },
+            {
+              "internalType": "string",
+              "name": "referenciaComprovante",
+              "type": "string"
+            },
+            {
+              "internalType": "uint256",
+              "name": "data",
+              "type": "uint256"
+            }
+          ],
+          "internalType": "struct DoacoesTransparentes.Gasto[]",
+          "name": "",
+          "type": "tuple[]"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "_idCampanha",
+          "type": "uint256"
+        }
+      ],
+      "name": "metaAtingida",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "ong",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "_idCampanha",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "_valor",
+          "type": "uint256"
+        },
+        {
+          "internalType": "string",
+          "name": "_descricao",
+          "type": "string"
+        },
+        {
+          "internalType": "address",
+          "name": "_destinatario",
+          "type": "address"
+        },
+        {
+          "internalType": "string",
+          "name": "_referenciaComprovante",
+          "type": "string"
+        }
+      ],
+      "name": "registrarGasto",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "_idCampanha",
+          "type": "uint256"
+        }
+      ],
+      "name": "saldoCampanha",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "totalCampanhas",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    }
+  ],
+  "updatedAt": "2026-12-03T01:40:18.929Z"
+}
