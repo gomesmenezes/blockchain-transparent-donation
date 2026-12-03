@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+
+# Hardhat artifacts & cache
+cache/
+artifacts/
+types/
+typechain-types/
+ignition/deployments/
+
+# Frontend build
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+
+# Local academic reference files
+exemples/
+*.pdf
+
+# Environment & OS
+.env
+.env.local
+.DS_Store
+*.log
