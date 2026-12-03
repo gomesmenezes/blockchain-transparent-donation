@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useScroll,
+} from "framer-motion";
 import {
   AlertTriangle,
   ChevronDown,
-  Link2,
   LogOut,
   ShieldCheck,
   SlidersHorizontal,
@@ -53,7 +57,14 @@ export function Header({
   onOpenInspector,
 }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const { scrollY } = useScroll();
+
+  useMotionValueEvent(scrollY, "change", (latest) => {
+    const next = latest > 24;
+    if (next !== scrolled) setScrolled(next);
+  });
 
   useEffect(() => {
     function handleOutside(e: MouseEvent) {
@@ -61,49 +72,102 @@ export function Header({
         setMenuOpen(false);
       }
     }
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setMenuOpen(false);
+    }
     if (menuOpen) {
       document.addEventListener("mousedown", handleOutside);
+      document.addEventListener("keydown", handleKey);
     }
-    return () => document.removeEventListener("mousedown", handleOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleKey);
+    };
   }, [menuOpen]);
+
+  const networkReady = nodeOnline && contractDeployed;
 
   return (
     <motion.header
-      initial={{ opacity: 0, y: -12 }}
+      initial={{ opacity: 0, y: -16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       className="sticky top-4 z-30 mx-auto max-w-6xl px-4 sm:px-6"
     >
-      <div
-        className="liquid-glass-strong flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-5"
-        style={{ borderRadius: "var(--radius-pill)" }}
+      <motion.div
+        layout
+        animate={{
+          paddingTop: scrolled ? 8 : 11,
+          paddingBottom: scrolled ? 8 : 11,
+          scale: scrolled ? 0.992 : 1,
+        }}
+        transition={{ type: "spring", stiffness: 360, damping: 32 }}
+        className="mx-auto flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 sm:px-5"
+        style={{
+          backgroundColor: scrolled
+            ? "rgba(13, 19, 29, 0.88)"
+            : "rgba(16, 23, 34, 0.72)",
+          backdropFilter: scrolled
+            ? "blur(26px) saturate(165%)"
+            : "blur(18px) saturate(145%)",
+          WebkitBackdropFilter: scrolled
+            ? "blur(26px) saturate(165%)"
+            : "blur(18px) saturate(145%)",
+          border: `1px solid ${
+            scrolled ? "rgba(16, 185, 129, 0.22)" : "var(--border-default)"
+          }`,
+          boxShadow: scrolled
+            ? "var(--shadow-floating-bar)"
+            : "var(--shadow-glass)",
+          transition:
+            "background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease",
+        }}
       >
         {/* Brand */}
         <div className="flex items-center gap-3">
-          <div
-            className="flex h-9 w-9 items-center justify-center rounded-full"
+          <motion.div
+            whileHover={{ scale: 1.05 }}
+            transition={{ type: "spring", stiffness: 420, damping: 24 }}
+            className="flex h-9 w-9 items-center justify-center rounded-xl"
             style={{
               backgroundColor: "var(--accent-soft)",
               border: "1px solid var(--accent-border)",
+              boxShadow: "0 0 18px -4px rgba(16, 185, 129, 0.35)",
             }}
             aria-hidden="true"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-              <path
-                d="M12 3C12 3 6.5 9.2 6.5 14a5.5 5.5 0 1 0 11 0C17.5 9.2 12 3 12 3Z"
-                stroke="var(--accent)"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+            <svg width="17" height="17" viewBox="0 0 16 16" fill="none">
+              <rect
+                x="2"
+                y="2"
+                width="5.5"
+                height="5.5"
+                rx="1.3"
+                fill="var(--accent-bright)"
+              />
+              <rect
+                x="8.5"
+                y="8.5"
+                width="5.5"
+                height="5.5"
+                rx="1.3"
+                fill="var(--accent)"
+                fillOpacity="0.45"
               />
               <path
-                d="M9.8 14.5a2.2 2.2 0 0 0 2.2 2.2"
-                stroke="var(--accent)"
-                strokeWidth="1.8"
+                d="M7.5 4.75H10.5C11.05 4.75 11.5 5.2 11.5 5.75V8.5"
+                stroke="var(--accent-bright)"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+              />
+              <path
+                d="M4.75 7.5V10.5C4.75 11.05 5.2 11.5 5.75 11.5H8.5"
+                stroke="var(--accent-bright)"
+                strokeWidth="1.4"
                 strokeLinecap="round"
               />
             </svg>
-          </div>
+          </motion.div>
           <div className="leading-tight">
             <span
               className="block text-[15px] font-semibold tracking-[-0.015em]"
@@ -112,10 +176,10 @@ export function Header({
               Doações Transparentes
             </span>
             <span
-              className="hidden text-xs sm:block"
+              className="hidden text-[11px] sm:block"
               style={{ color: "var(--text-muted)" }}
             >
-              Registro público em Solidity · Hardhat 3
+              Auditoria pública on-chain
             </span>
           </div>
         </div>
@@ -123,33 +187,38 @@ export function Header({
         {/* Right Controls */}
         <div className="flex flex-wrap items-center gap-2">
           {/* Inspector trigger */}
-          <button
+          <motion.button
+            whileTap={{ scale: 0.97 }}
             type="button"
             onClick={onOpenInspector}
-            className="flex cursor-pointer items-center gap-2 rounded-full px-3.5 py-2 text-xs font-medium"
-            style={{
-              backgroundColor: "var(--bg-pill)",
-              color: "var(--text-secondary)",
-              border: "1px solid var(--border-hairline)",
-              transition: "background-color 160ms ease, color 160ms ease",
-            }}
-            title="Inspecionar contrato, ABI, rede e eventos"
+            className="btn-ghost flex cursor-pointer items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-medium"
+            title="Inspecionar contrato, rede e eventos"
           >
-            <Link2
-              className="h-3.5 w-3.5"
-              style={{
-                color: nodeOnline && contractDeployed ? "var(--accent)" : "var(--amber)",
-              }}
-            />
-            <span className="hidden md:inline">
-              {nodeOnline && contractDeployed
-                ? `Hardhat 31337 · ${shortenAddress(contractAddress, 3)}`
+            <span className="relative flex h-2 w-2" aria-hidden="true">
+              {networkReady && (
+                <span
+                  className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-60"
+                  style={{ backgroundColor: "var(--accent)" }}
+                />
+              )}
+              <span
+                className="relative inline-flex h-2 w-2 rounded-full"
+                style={{
+                  backgroundColor: networkReady
+                    ? "var(--accent)"
+                    : "var(--amber)",
+                }}
+              />
+            </span>
+            <span className="font-mono-code hidden md:inline">
+              {networkReady
+                ? `31337 · ${shortenAddress(contractAddress, 3)}`
                 : nodeOnline
-                  ? "Aguardando deploy"
-                  : "Nó local offline"}
+                  ? "Sem deploy"
+                  : "Nó offline"}
             </span>
             <SlidersHorizontal className="h-3.5 w-3.5 opacity-70" />
-          </button>
+          </motion.button>
 
           {/* Network warning if MetaMask on wrong network */}
           {account && !isCorrectNetwork && (
@@ -157,7 +226,7 @@ export function Header({
               whileTap={{ scale: 0.97 }}
               type="button"
               onClick={onSwitchNetwork}
-              className="flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold"
+              className="flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold"
               style={{
                 backgroundColor: "var(--amber-soft)",
                 color: "var(--amber)",
@@ -176,43 +245,51 @@ export function Header({
                 whileTap={{ scale: 0.97 }}
                 type="button"
                 onClick={() => setMenuOpen((o) => !o)}
-                className="flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold"
-                style={{
-                  backgroundColor: "var(--bg-ink)",
-                  color: "var(--text-inverse)",
-                }}
+                className="btn-ink flex cursor-pointer items-center gap-2 rounded-xl px-3.5 py-1.5 text-xs font-semibold"
               >
                 <Wallet className="h-3.5 w-3.5" />
                 <span>Conectar carteira</span>
-                <ChevronDown className="h-3.5 w-3.5 opacity-80" />
+                <ChevronDown
+                  className={`h-3.5 w-3.5 opacity-75 transition-transform duration-200 ${
+                    menuOpen ? "rotate-180" : ""
+                  }`}
+                />
               </motion.button>
             ) : (
-              <button
+              <motion.button
+                whileTap={{ scale: 0.98 }}
                 type="button"
                 onClick={() => setMenuOpen((o) => !o)}
-                className="flex cursor-pointer items-center gap-2 rounded-full py-1.5 pr-2.5 pl-3 text-xs"
+                className="flex cursor-pointer items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs transition-colors"
                 style={{
-                  backgroundColor: isOng ? "var(--accent-soft)" : "var(--bg-pill)",
-                  border: `1px solid ${isOng ? "var(--accent-border)" : "var(--border-hairline)"}`,
+                  backgroundColor: isOng
+                    ? "var(--accent-soft)"
+                    : "rgba(255, 255, 255, 0.05)",
+                  border: `1px solid ${
+                    isOng ? "var(--accent-border)" : "var(--border-default)"
+                  }`,
                 }}
               >
                 {isOng ? (
                   <span
                     className="inline-flex items-center gap-1 font-semibold"
-                    style={{ color: "var(--accent)" }}
+                    style={{ color: "var(--accent-bright)" }}
                   >
                     <ShieldCheck className="h-3.5 w-3.5" />
                     ONG
                   </span>
                 ) : (
-                  <span className="font-medium" style={{ color: "var(--text-secondary)" }}>
+                  <span
+                    className="font-medium"
+                    style={{ color: "var(--text-secondary)" }}
+                  >
                     Doador
                   </span>
                 )}
                 <span
-                  className="font-mono-code rounded-full px-2.5 py-0.5 text-[11px] font-medium"
+                  className="font-mono-code rounded-md px-2 py-0.5 text-[11px] font-medium"
                   style={{
-                    backgroundColor: "rgba(255, 255, 255, 0.86)",
+                    backgroundColor: "var(--bg-chip)",
                     color: "var(--text-primary)",
                   }}
                 >
@@ -220,14 +297,18 @@ export function Header({
                 </span>
                 {walletBalanceEth && (
                   <span
-                    className="hidden font-mono-code text-[11px] sm:inline"
+                    className="font-mono-code hidden text-[11px] sm:inline"
                     style={{ color: "var(--text-muted)" }}
                   >
                     {walletBalanceEth} ETH
                   </span>
                 )}
-                <ChevronDown className="h-3.5 w-3.5 opacity-60" />
-              </button>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 opacity-60 transition-transform duration-200 ${
+                    menuOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </motion.button>
             )}
 
             <AnimatePresence>
@@ -237,16 +318,12 @@ export function Header({
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 6, scale: 0.97 }}
                   transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                  className="liquid-glass-strong absolute right-0 mt-2 w-72 p-2"
-                  style={{
-                    borderRadius: "var(--radius-md)",
-                    zIndex: 50,
-                  }}
+                  className="obsidian-glass-strong absolute right-0 z-50 mt-2.5 w-72 rounded-2xl p-2"
                 >
                   {/* MetaMask section */}
-                  <div className="space-y-1 p-1.5">
+                  <div className="space-y-1 p-1">
                     <p
-                      className="px-2 pb-1 text-xs font-medium"
+                      className="px-2 pb-1 text-[11px] font-medium"
                       style={{ color: "var(--text-muted)" }}
                     >
                       Contas conectadas no MetaMask
@@ -270,15 +347,15 @@ export function Header({
                                 setMenuOpen(false);
                                 onSelectMetaMaskAccount(addr);
                               }}
-                              className="flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-xs"
+                              className="flex w-full cursor-pointer items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs transition-colors hover:bg-white/5"
                               style={{
                                 backgroundColor: isSelected
                                   ? addrIsOng
                                     ? "var(--accent-soft)"
-                                    : "var(--bg-pill)"
-                                  : "transparent",
+                                    : "var(--bg-elevated)"
+                                  : undefined,
                                 border: isSelected
-                                  ? "1px solid var(--border-hairline)"
+                                  ? "1px solid var(--border-default)"
                                   : "1px solid transparent",
                                 color: "var(--text-primary)",
                               }}
@@ -287,12 +364,12 @@ export function Header({
                                 {shortenAddress(addr, 5)}
                               </span>
                               <span
-                                className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                                className="rounded-md px-1.5 py-0.5 text-[10px] font-semibold"
                                 style={
                                   addrIsOng
                                     ? {
                                         backgroundColor: "var(--accent-soft)",
-                                        color: "var(--accent)",
+                                        color: "var(--accent-bright)",
                                       }
                                     : {
                                         backgroundColor: "var(--bg-pill)",
@@ -308,17 +385,14 @@ export function Header({
                       </div>
                     )}
 
-                    <button
+                    <motion.button
+                      whileTap={{ scale: 0.98 }}
                       type="button"
                       onClick={() => {
                         setMenuOpen(false);
                         onConnectWallet();
                       }}
-                      className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-xs font-semibold"
-                      style={{
-                        backgroundColor: "var(--bg-ink)",
-                        color: "var(--text-inverse)",
-                      }}
+                      className="btn-ink flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold"
                     >
                       <span className="inline-flex items-center gap-2">
                         <Wallet className="h-3.5 w-3.5" />
@@ -327,24 +401,26 @@ export function Header({
                           : "Conectar MetaMask"}
                       </span>
                       {!hasMetaMask && (
-                        <span className="text-[10px] opacity-75">Não instalado</span>
+                        <span className="text-[10px] opacity-75">
+                          Não instalado
+                        </span>
                       )}
-                    </button>
+                    </motion.button>
                   </div>
 
                   {/* Divider */}
                   <div
                     className="my-1.5 border-t"
-                    style={{ borderColor: "var(--border-hairline)" }}
+                    style={{ borderColor: "var(--border-subtle)" }}
                   />
 
                   {/* Quick 1-click Hardhat local accounts */}
-                  <div className="space-y-1 p-1.5">
+                  <div className="space-y-1 p-1">
                     <p
-                      className="px-2 pb-1 text-xs font-medium"
+                      className="px-2 pb-1 text-[11px] font-medium"
                       style={{ color: "var(--text-muted)" }}
                     >
-                      Acesso rápido (contas locais Hardhat)
+                      Contas locais Hardhat
                     </p>
 
                     <button
@@ -354,19 +430,19 @@ export function Header({
                         setMenuOpen(false);
                         onSelectLocalAccount("hardhat-ong");
                       }}
-                      className="flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-xs disabled:opacity-45"
+                      className="flex w-full cursor-pointer items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs transition-colors hover:bg-white/5 disabled:opacity-45"
                       style={{
                         backgroundColor:
                           walletMode === "hardhat-ong"
                             ? "var(--accent-soft)"
-                            : "transparent",
+                            : undefined,
                         color: "var(--text-primary)",
                       }}
                     >
                       <span className="inline-flex items-center gap-2 font-medium">
                         <ShieldCheck
                           className="h-3.5 w-3.5"
-                          style={{ color: "var(--accent)" }}
+                          style={{ color: "var(--accent-bright)" }}
                         />
                         Entrar como ONG
                       </span>
@@ -385,12 +461,12 @@ export function Header({
                         setMenuOpen(false);
                         onSelectLocalAccount("hardhat-doador");
                       }}
-                      className="flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-xs disabled:opacity-45"
+                      className="flex w-full cursor-pointer items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs transition-colors hover:bg-white/5 disabled:opacity-45"
                       style={{
                         backgroundColor:
                           walletMode === "hardhat-doador"
-                            ? "var(--bg-pill)"
-                            : "transparent",
+                            ? "var(--bg-elevated)"
+                            : undefined,
                         color: "var(--text-primary)",
                       }}
                     >
@@ -413,11 +489,11 @@ export function Header({
                           setMenuOpen(false);
                           onDisconnectWallet();
                         }}
-                        className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium"
+                        className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-medium transition-colors hover:bg-white/5"
                         style={{ color: "var(--text-secondary)" }}
                       >
                         <LogOut className="h-3.5 w-3.5" />
-                        <span>Voltar para Visitante (leitura)</span>
+                        <span>Voltar para leitura</span>
                       </button>
                     )}
                   </div>
@@ -426,7 +502,7 @@ export function Header({
             </AnimatePresence>
           </div>
         </div>
-      </div>
+      </motion.div>
     </motion.header>
   );
 }

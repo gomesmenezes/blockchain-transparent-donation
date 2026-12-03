@@ -64,7 +64,7 @@ export function ContractInspectorDrawer({
             onClick={onClose}
             className="fixed inset-0"
             style={{
-              backgroundColor: "rgba(17, 20, 24, 0.24)",
+              backgroundColor: "var(--bg-backdrop)",
               backdropFilter: "blur(6px)",
             }}
           />
@@ -77,19 +77,19 @@ export function ContractInspectorDrawer({
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-            className="liquid-glass-strong relative z-10 flex h-full w-full max-w-lg flex-col overflow-hidden"
+            className="obsidian-glass-strong relative z-10 flex h-full w-full max-w-lg flex-col overflow-hidden"
             style={{
               boxShadow: "var(--shadow-drawer)",
-              borderLeft: "1px solid var(--border-glass)",
+              borderLeft: "1px solid var(--border-default)",
             }}
           >
             <div
               className="flex items-center justify-between border-b px-6 py-5"
-              style={{ borderColor: "var(--border-hairline)" }}
+              style={{ borderColor: "var(--border-subtle)" }}
             >
               <div>
                 <h2 className="text-lg font-semibold tracking-[-0.02em]">
-                  Inspetor da Blockchain
+                  Inspetor do contrato
                 </h2>
                 <p className="text-xs" style={{ color: "var(--text-muted)" }}>
                   Hardhat 3 · Ignition · ethers.js v6
@@ -99,11 +99,7 @@ export function ContractInspectorDrawer({
                 type="button"
                 onClick={onClose}
                 aria-label="Fechar inspetor"
-                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full"
-                style={{
-                  backgroundColor: "var(--bg-pill)",
-                  color: "var(--text-secondary)",
-                }}
+                className="btn-ghost flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -114,10 +110,10 @@ export function ContractInspectorDrawer({
               <section className="space-y-3">
                 <h3 className="text-sm font-semibold">Rede e contrato</h3>
                 <div
-                  className="space-y-2.5 rounded-2xl p-4 text-xs"
+                  className="space-y-2.5 rounded-xl p-4 text-xs"
                   style={{
-                    backgroundColor: "rgba(255, 255, 255, 0.72)",
-                    border: "1px solid var(--border-hairline)",
+                    backgroundColor: "var(--bg-surface-subtle)",
+                    border: "1px solid var(--border-subtle)",
                   }}
                 >
                   <div className="flex items-center justify-between">
@@ -197,15 +193,11 @@ export function ContractInspectorDrawer({
                       value={addressInput}
                       onChange={(e) => setAddressInput(e.target.value)}
                       placeholder="0x..."
-                      className="liquid-input font-mono-code flex-1 px-3 py-2 text-xs"
+                      className="field-input font-mono-code flex-1 px-3 py-2 text-xs"
                     />
                     <button
                       type="submit"
-                      className="cursor-pointer rounded-xl px-3.5 py-2 text-xs font-semibold"
-                      style={{
-                        backgroundColor: "var(--bg-ink)",
-                        color: "var(--text-inverse)",
-                      }}
+                      className="btn-ink cursor-pointer rounded-lg px-3.5 py-2 text-xs font-semibold"
                     >
                       Aplicar
                     </button>
@@ -236,11 +228,7 @@ export function ContractInspectorDrawer({
                         <button
                           type="button"
                           onClick={onTestUnauthorizedCreate}
-                          className="cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold"
-                          style={{
-                            backgroundColor: "var(--bg-ink)",
-                            color: "var(--text-inverse)",
-                          }}
+                          className="btn-ink cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-semibold"
                         >
                           Testar criarCampanha() sem permissão
                         </button>
@@ -274,10 +262,10 @@ export function ContractInspectorDrawer({
                     {events.map((ev) => (
                       <li
                         key={ev.id}
-                        className="rounded-2xl p-3.5"
+                        className="rounded-xl p-3.5"
                         style={{
-                          backgroundColor: "rgba(255, 255, 255, 0.72)",
-                          border: "1px solid var(--border-hairline)",
+                          backgroundColor: "var(--bg-surface-subtle)",
+                          border: "1px solid var(--border-subtle)",
                         }}
                       >
                         <div className="flex items-center justify-between gap-2">

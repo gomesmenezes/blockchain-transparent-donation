@@ -26,19 +26,18 @@ export function TxToast({ feedback, onDismiss }: TxToastProps) {
         <motion.div
           role="status"
           aria-live="polite"
-          initial={{ opacity: 0, y: 24, scale: 0.96 }}
+          initial={{ opacity: 0, y: 20, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 16, scale: 0.96 }}
-          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-          className="liquid-glass-strong fixed right-4 bottom-4 z-50 w-[calc(100vw-2rem)] max-w-sm p-4 sm:right-6 sm:bottom-6"
+          exit={{ opacity: 0, y: 14, scale: 0.96 }}
+          transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+          className="obsidian-glass-strong fixed right-4 bottom-4 z-50 w-[calc(100vw-2rem)] max-w-sm rounded-2xl p-4 sm:right-6 sm:bottom-6"
           style={{
-            borderRadius: "var(--radius-md)",
             borderColor:
               feedback.phase === "error"
                 ? "var(--danger-border)"
                 : feedback.phase === "confirmed"
                   ? "var(--accent-border)"
-                  : "var(--border-glass)",
+                  : "var(--border-default)",
           }}
         >
           <div className="flex items-start gap-3">

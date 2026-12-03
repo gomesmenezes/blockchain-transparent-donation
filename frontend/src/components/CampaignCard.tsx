@@ -6,10 +6,17 @@ import { formatBRL, formatTimestamp } from "../lib/format";
 interface CampaignCardProps {
   campanha: Campanha;
   index: number;
-  onInspect: (campanha: Campanha, initialTab?: "doacoes" | "gastos" | "doar" | "gastar") => void;
+  onInspect: (
+    campanha: Campanha,
+    initialTab?: "doacoes" | "gastos" | "doar" | "gastar"
+  ) => void;
 }
 
-export function CampaignCard({ campanha, index, onInspect }: CampaignCardProps) {
+export function CampaignCard({
+  campanha,
+  index,
+  onInspect,
+}: CampaignCardProps) {
   const progress =
     campanha.meta > 0
       ? Math.min(100, Math.round((campanha.totalArrecadado / campanha.meta) * 100))
@@ -20,18 +27,29 @@ export function CampaignCard({ campanha, index, onInspect }: CampaignCardProps) 
       layout
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.98 }}
+      exit={{ opacity: 0, scale: 0.97 }}
       transition={{
-        duration: 0.4,
+        duration: 0.38,
         delay: Math.min(index * 0.05, 0.25),
         ease: [0.22, 1, 0.36, 1],
       }}
       onClick={() => onInspect(campanha, "doacoes")}
-      className="liquid-card group flex cursor-pointer flex-col justify-between p-6"
-      style={{ borderRadius: "var(--radius-lg)" }}
+      className="campaign-card group flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl p-6"
     >
+      {/* Subtle top emerald highlight for campaigns that hit their goal */}
+      {campanha.metaAtingida && (
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 h-[2px]"
+          style={{
+            background:
+              "linear-gradient(90deg, transparent 0%, rgba(16, 185, 129, 0.8) 50%, transparent 100%)",
+          }}
+          aria-hidden="true"
+        />
+      )}
+
       <div>
-        {/* Top row: ID + status pills */}
+        {/* Top row: ID + status badges */}
         <div className="mb-4 flex items-center justify-between gap-2">
           <span
             className="font-mono-code text-xs font-medium"
@@ -43,10 +61,10 @@ export function CampaignCard({ campanha, index, onInspect }: CampaignCardProps) 
           <div className="flex items-center gap-1.5">
             {campanha.metaAtingida && (
               <span
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium"
+                className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-medium"
                 style={{
                   backgroundColor: "var(--accent-soft)",
-                  color: "var(--accent)",
+                  color: "var(--accent-bright)",
                   border: "1px solid var(--accent-border)",
                 }}
               >
@@ -55,13 +73,13 @@ export function CampaignCard({ campanha, index, onInspect }: CampaignCardProps) 
               </span>
             )}
             <span
-              className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium"
+              className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-medium"
               style={
                 campanha.aberta
                   ? {
-                      backgroundColor: "rgba(255, 255, 255, 0.78)",
-                      color: "var(--text-primary)",
-                      border: "1px solid var(--border-hairline)",
+                      backgroundColor: "var(--bg-chip)",
+                      color: "var(--text-secondary)",
+                      border: "1px solid var(--border-subtle)",
                     }
                   : {
                       backgroundColor: "var(--amber-soft)",
@@ -87,45 +105,49 @@ export function CampaignCard({ campanha, index, onInspect }: CampaignCardProps) 
           Criada em {formatTimestamp(campanha.dataCriacao)}
         </p>
 
-        {/* Liquid progress bar */}
+        {/* Animated emerald progress bar */}
         <div className="mb-5">
           <div className="mb-2 flex items-baseline justify-between text-xs">
             <span style={{ color: "var(--text-secondary)" }}>
-              Progresso da meta ({formatBRL(campanha.meta)})
+              Meta ({formatBRL(campanha.meta)})
             </span>
             <span
-              className="tabular-nums font-semibold"
-              style={{ color: campanha.metaAtingida ? "var(--accent)" : "var(--text-primary)" }}
+              className="tabular-nums font-mono-code font-semibold"
+              style={{
+                color: campanha.metaAtingida
+                  ? "var(--accent-bright)"
+                  : "var(--text-primary)",
+              }}
             >
               {progress}%
             </span>
           </div>
           <div
-            className="h-2.5 w-full overflow-hidden rounded-full"
+            className="h-2 w-full overflow-hidden rounded-full"
             style={{
-              backgroundColor: "var(--bg-pill)",
-              boxShadow: "inset 0 1px 2px rgba(17, 20, 24, 0.08)",
+              backgroundColor: "rgba(255, 255, 255, 0.06)",
+              boxShadow: "inset 0 1px 2px rgba(0, 0, 0, 0.45)",
             }}
           >
             <motion.div
               initial={{ scaleX: 0 }}
               animate={{ scaleX: progress / 100 }}
-              transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-              className="h-full w-full origin-left rounded-full"
-              style={{
-                backgroundColor: campanha.metaAtingida ? "var(--accent)" : "var(--bg-ink)",
-              }}
+              transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
+              className="emerald-progress-fill h-full w-full origin-left rounded-full"
             />
           </div>
         </div>
 
-        {/* Clean 3-column accounting strip */}
+        {/* 3-column accounting strip */}
         <div
           className="grid grid-cols-3 gap-2 border-t pt-4"
-          style={{ borderColor: "var(--border-hairline)" }}
+          style={{ borderColor: "var(--border-subtle)" }}
         >
           <div>
-            <span className="block text-xs" style={{ color: "var(--text-muted)" }}>
+            <span
+              className="block text-[11px]"
+              style={{ color: "var(--text-muted)" }}
+            >
               Arrecadado
             </span>
             <span
@@ -136,7 +158,10 @@ export function CampaignCard({ campanha, index, onInspect }: CampaignCardProps) 
             </span>
           </div>
           <div>
-            <span className="block text-xs" style={{ color: "var(--text-muted)" }}>
+            <span
+              className="block text-[11px]"
+              style={{ color: "var(--text-muted)" }}
+            >
               Gasto
             </span>
             <span
@@ -147,12 +172,15 @@ export function CampaignCard({ campanha, index, onInspect }: CampaignCardProps) 
             </span>
           </div>
           <div>
-            <span className="block text-xs" style={{ color: "var(--text-muted)" }}>
+            <span
+              className="block text-[11px]"
+              style={{ color: "var(--text-muted)" }}
+            >
               Saldo
             </span>
             <span
               className="tabular-nums text-sm font-semibold"
-              style={{ color: "var(--accent)" }}
+              style={{ color: "var(--accent-bright)" }}
             >
               {formatBRL(campanha.saldo)}
             </span>
@@ -168,7 +196,7 @@ export function CampaignCard({ campanha, index, onInspect }: CampaignCardProps) 
             e.stopPropagation();
             onInspect(campanha, "doacoes");
           }}
-          className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium"
+          className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium transition-colors group-hover:text-[var(--text-primary)]"
           style={{ color: "var(--text-secondary)" }}
         >
           <span>Auditar lançamentos</span>
@@ -177,18 +205,13 @@ export function CampaignCard({ campanha, index, onInspect }: CampaignCardProps) 
 
         {campanha.aberta && (
           <motion.button
-            whileTap={{ scale: 0.96 }}
+            whileTap={{ scale: 0.95 }}
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               onInspect(campanha, "doar");
             }}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold"
-            style={{
-              backgroundColor: "var(--accent)",
-              color: "var(--text-inverse)",
-              transition: "background-color 160ms ease",
-            }}
+            className="btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Doar</span>

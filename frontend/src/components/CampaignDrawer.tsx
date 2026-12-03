@@ -192,7 +192,7 @@ export function CampaignDrawer({
             onClick={onClose}
             className="fixed inset-0"
             style={{
-              backgroundColor: "rgba(17, 20, 24, 0.24)",
+              backgroundColor: "var(--bg-backdrop)",
               backdropFilter: "blur(6px)",
             }}
           />
@@ -204,17 +204,17 @@ export function CampaignDrawer({
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
-            transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
-            className="liquid-glass-strong relative z-10 flex h-full w-full max-w-xl flex-col overflow-hidden"
+            transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+            className="obsidian-glass-strong relative z-10 flex h-full w-full max-w-xl flex-col overflow-hidden"
             style={{
               boxShadow: "var(--shadow-drawer)",
-              borderLeft: "1px solid var(--border-glass)",
+              borderLeft: "1px solid var(--border-default)",
             }}
           >
             {/* Header */}
             <div
               className="border-b px-6 py-5"
-              style={{ borderColor: "var(--border-hairline)" }}
+              style={{ borderColor: "var(--border-subtle)" }}
             >
               <div className="mb-3 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
@@ -222,10 +222,10 @@ export function CampaignDrawer({
                     className="font-mono-code text-xs font-medium"
                     style={{ color: "var(--text-muted)" }}
                   >
-                    Campanha #{campanha.id}
+                    #{campanha.id}
                   </span>
                   <span
-                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium"
+                    className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium"
                     style={
                       campanha.aberta
                         ? {
@@ -245,7 +245,7 @@ export function CampaignDrawer({
                   </span>
                   {campanha.metaAtingida && (
                     <span
-                      className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium"
+                      className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium"
                       style={{
                         backgroundColor: "var(--accent-soft)",
                         color: "var(--accent)",
@@ -261,37 +261,33 @@ export function CampaignDrawer({
                   type="button"
                   onClick={onClose}
                   aria-label="Fechar painel"
-                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full"
-                  style={{
-                    backgroundColor: "var(--bg-pill)",
-                    color: "var(--text-secondary)",
-                  }}
+                  className="btn-ghost flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
               <h2
-                className="text-2xl font-semibold tracking-[-0.025em]"
+                className="text-xl font-semibold tracking-[-0.02em]"
                 style={{ color: "var(--text-primary)" }}
               >
                 {campanha.nome}
               </h2>
               <p className="mt-1 text-xs" style={{ color: "var(--text-muted)" }}>
-                Aberta em {formatTimestamp(campanha.dataCriacao)} · Meta de{" "}
+                Aberta em {formatTimestamp(campanha.dataCriacao)} · Meta{" "}
                 {formatBRL(campanha.meta)} ({progress}%)
               </p>
 
               {/* Financial summary strip */}
               <div
-                className="mt-4 grid grid-cols-3 gap-3 rounded-2xl p-3.5"
+                className="mt-4 grid grid-cols-3 gap-3 rounded-xl p-3.5"
                 style={{
-                  backgroundColor: "rgba(255, 255, 255, 0.65)",
-                  border: "1px solid var(--border-hairline)",
+                  backgroundColor: "var(--bg-surface-subtle)",
+                  border: "1px solid var(--border-subtle)",
                 }}
               >
                 <div>
-                  <span className="block text-xs" style={{ color: "var(--text-muted)" }}>
+                  <span className="block text-[11px]" style={{ color: "var(--text-muted)" }}>
                     Arrecadado
                   </span>
                   <span className="tabular-nums text-base font-semibold">
@@ -299,7 +295,7 @@ export function CampaignDrawer({
                   </span>
                 </div>
                 <div>
-                  <span className="block text-xs" style={{ color: "var(--text-muted)" }}>
+                  <span className="block text-[11px]" style={{ color: "var(--text-muted)" }}>
                     Gasto declarado
                   </span>
                   <span
@@ -310,7 +306,7 @@ export function CampaignDrawer({
                   </span>
                 </div>
                 <div>
-                  <span className="block text-xs" style={{ color: "var(--text-muted)" }}>
+                  <span className="block text-[11px]" style={{ color: "var(--text-muted)" }}>
                     Saldo contábil
                   </span>
                   <span
@@ -322,11 +318,12 @@ export function CampaignDrawer({
                 </div>
               </div>
 
-              {/* Liquid Tabs */}
+              {/* Animated Tabs */}
               <div
-                className="mt-4 grid gap-1 rounded-full p-1"
+                className="mt-4 grid gap-1 rounded-xl p-1"
                 style={{
-                  backgroundColor: "var(--bg-pill)",
+                  backgroundColor: "var(--bg-surface-subtle)",
+                  border: "1px solid var(--border-subtle)",
                   gridTemplateColumns: `repeat(${visibleTabs.length}, minmax(0, 1fr))`,
                 }}
               >
@@ -337,19 +334,25 @@ export function CampaignDrawer({
                       key={tab.id}
                       type="button"
                       onClick={() => setActiveTab(tab.id)}
-                      className="relative cursor-pointer rounded-full px-2 py-1.5 text-xs font-medium"
+                      className="relative cursor-pointer rounded-lg px-2 py-1.5 text-xs font-medium"
                       style={{
-                        color: active ? "var(--text-primary)" : "var(--text-secondary)",
+                        color: active
+                          ? "var(--text-primary)"
+                          : "var(--text-secondary)",
                       }}
                     >
                       {active && (
                         <motion.span
                           layoutId="drawer-tab-pill"
-                          transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                          className="absolute inset-0 rounded-full"
+                          transition={{
+                            type: "spring",
+                            stiffness: 420,
+                            damping: 32,
+                          }}
+                          className="absolute inset-0 rounded-lg"
                           style={{
-                            backgroundColor: "#ffffff",
-                            boxShadow: "0 1px 3px rgba(17, 20, 24, 0.08)",
+                            backgroundColor: "var(--bg-elevated)",
+                            border: "1px solid rgba(255, 255, 255, 0.1)",
                           }}
                         />
                       )}
@@ -392,15 +395,15 @@ export function CampaignDrawer({
                       {doacoes.map((d, idx) => (
                         <li
                           key={`${d.doador}-${d.data}-${idx}`}
-                          className="flex items-center justify-between gap-3 rounded-2xl px-4 py-3"
+                          className="flex items-center justify-between gap-3 rounded-xl px-4 py-3"
                           style={{
-                            backgroundColor: "rgba(255, 255, 255, 0.72)",
-                            border: "1px solid var(--border-hairline)",
+                            backgroundColor: "var(--bg-surface-subtle)",
+                            border: "1px solid var(--border-subtle)",
                           }}
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <div
-                              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
+                              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
                               style={{
                                 backgroundColor: "var(--accent-soft)",
                                 color: "var(--accent)",
@@ -463,16 +466,16 @@ export function CampaignDrawer({
                       {gastos.map((g, idx) => (
                         <li
                           key={`${g.referenciaComprovante}-${g.data}-${idx}`}
-                          className="rounded-2xl p-4"
+                          className="rounded-xl p-4"
                           style={{
-                            backgroundColor: "rgba(255, 255, 255, 0.72)",
-                            border: "1px solid var(--border-hairline)",
+                            backgroundColor: "var(--bg-surface-subtle)",
+                            border: "1px solid var(--border-subtle)",
                           }}
                         >
                           <div className="flex items-start justify-between gap-3">
                             <div className="flex items-start gap-3 min-w-0">
                               <div
-                                className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
+                                className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
                                 style={{
                                   backgroundColor: "var(--bg-pill)",
                                   color: "var(--text-primary)",
@@ -499,12 +502,12 @@ export function CampaignDrawer({
 
                           <div
                             className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-2.5 text-xs"
-                            style={{ borderColor: "var(--border-hairline)" }}
+                            style={{ borderColor: "var(--border-subtle)" }}
                           >
                             <span
-                              className="font-mono-code inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium"
+                              className="font-mono-code inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-medium"
                               style={{
-                                backgroundColor: "var(--bg-pill)",
+                                backgroundColor: "var(--bg-chip)",
                                 color: "var(--text-primary)",
                               }}
                             >
@@ -564,7 +567,7 @@ export function CampaignDrawer({
                       value={valorDoacao}
                       onChange={(e) => setValorDoacao(e.target.value)}
                       placeholder="Ex.: 250"
-                      className="liquid-input tabular-nums w-full px-3.5 py-2.5 text-sm"
+                      className="field-input tabular-nums w-full px-3.5 py-2.5 text-sm"
                     />
                   </div>
 
@@ -575,11 +578,7 @@ export function CampaignDrawer({
                         key={preset}
                         type="button"
                         onClick={() => setValorDoacao(String(preset))}
-                        className="cursor-pointer rounded-full px-3 py-1 text-xs font-medium"
-                        style={{
-                          backgroundColor: "var(--bg-pill)",
-                          color: "var(--text-secondary)",
-                        }}
+                        className="btn-ghost cursor-pointer rounded-md px-3 py-1 text-xs font-medium"
                       >
                         {formatBRL(preset)}
                       </button>
@@ -590,11 +589,7 @@ export function CampaignDrawer({
                     <button
                       type="button"
                       onClick={onConnectWallet}
-                      className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full py-2.5 text-sm font-semibold"
-                      style={{
-                        backgroundColor: "var(--bg-ink)",
-                        color: "var(--text-inverse)",
-                      }}
+                      className="btn-ink flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold"
                     >
                       <Wallet className="h-4 w-4" />
                       <span>Conectar MetaMask para doar</span>
@@ -603,7 +598,7 @@ export function CampaignDrawer({
                     <button
                       type="button"
                       onClick={onSwitchNetwork}
-                      className="w-full cursor-pointer rounded-full py-2.5 text-sm font-semibold"
+                      className="w-full cursor-pointer rounded-lg py-2.5 text-sm font-semibold"
                       style={{
                         backgroundColor: "var(--amber-soft)",
                         color: "var(--amber)",
@@ -613,18 +608,13 @@ export function CampaignDrawer({
                       Trocar para rede Hardhat Local (31337)
                     </button>
                   ) : (
-                    <motion.button
-                      whileTap={{ scale: 0.98 }}
+                    <button
                       type="submit"
                       disabled={busy}
-                      className="w-full cursor-pointer rounded-full py-2.5 text-sm font-semibold disabled:opacity-50"
-                      style={{
-                        backgroundColor: "var(--accent)",
-                        color: "var(--text-inverse)",
-                      }}
+                      className="btn-primary w-full cursor-pointer rounded-lg py-2.5 text-sm font-semibold disabled:opacity-50"
                     >
                       {busy ? "Confirmando no MetaMask…" : "Assinar e registrar doação"}
-                    </motion.button>
+                    </button>
                   )}
                 </form>
               )}
@@ -652,7 +642,7 @@ export function CampaignDrawer({
                         value={valorGasto}
                         onChange={(e) => setValorGasto(e.target.value)}
                         placeholder={`Máx. ${campanha.saldo}`}
-                        className="liquid-input tabular-nums w-full px-3.5 py-2.5 text-sm"
+                        className="field-input tabular-nums w-full px-3.5 py-2.5 text-sm"
                       />
                     </div>
 
@@ -667,7 +657,7 @@ export function CampaignDrawer({
                         value={comprovante}
                         onChange={(e) => setComprovante(e.target.value)}
                         placeholder="Ex.: NF-12345"
-                        className="liquid-input font-mono-code w-full px-3.5 py-2.5 text-sm"
+                        className="field-input font-mono-code w-full px-3.5 py-2.5 text-sm"
                       />
                     </div>
                   </div>
@@ -683,7 +673,7 @@ export function CampaignDrawer({
                       value={descricao}
                       onChange={(e) => setDescricao(e.target.value)}
                       placeholder="Ex.: Compra de cestas básicas"
-                      className="liquid-input w-full px-3.5 py-2.5 text-sm"
+                      className="field-input w-full px-3.5 py-2.5 text-sm"
                     />
                   </div>
 
@@ -698,22 +688,17 @@ export function CampaignDrawer({
                       value={destinatario}
                       onChange={(e) => setDestinatario(e.target.value)}
                       placeholder="0x..."
-                      className="liquid-input font-mono-code w-full px-3.5 py-2.5 text-xs"
+                      className="field-input font-mono-code w-full px-3.5 py-2.5 text-xs"
                     />
                   </div>
 
-                  <motion.button
-                    whileTap={{ scale: 0.98 }}
+                  <button
                     type="submit"
                     disabled={busy}
-                    className="w-full cursor-pointer rounded-full py-2.5 text-sm font-semibold disabled:opacity-50"
-                    style={{
-                      backgroundColor: "var(--bg-ink)",
-                      color: "var(--text-inverse)",
-                    }}
+                    className="btn-ink w-full cursor-pointer rounded-lg py-2.5 text-sm font-semibold disabled:opacity-50"
                   >
                     {busy ? "Confirmando no MetaMask…" : "Assinar e registrar gasto"}
-                  </motion.button>
+                  </button>
                 </form>
               )}
             </div>
@@ -721,21 +706,17 @@ export function CampaignDrawer({
             {/* Footer: Encerrar campanha (ONG only when open) */}
             {campanha.aberta && canAdmin && (
               <div
-                className="flex items-center justify-between gap-3 border-t px-6 py-4"
+                className="flex items-center justify-end gap-3 border-t px-6 py-4"
                 style={{
-                  borderColor: "var(--border-hairline)",
-                  backgroundColor: "rgba(255, 255, 255, 0.55)",
+                  borderColor: "var(--border-subtle)",
+                  backgroundColor: "var(--bg-surface-subtle)",
                 }}
               >
-                <span className="text-xs" style={{ color: "var(--text-muted)" }}>
-                  Controle administrativo da ONG
-                </span>
-
                 {!confirmClose ? (
                   <button
                     type="button"
                     onClick={() => setConfirmClose(true)}
-                    className="cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold"
+                    className="cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-semibold"
                     style={{
                       backgroundColor: "var(--amber-soft)",
                       color: "var(--amber)",
@@ -749,7 +730,7 @@ export function CampaignDrawer({
                     <button
                       type="button"
                       onClick={() => setConfirmClose(false)}
-                      className="cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium"
+                      className="cursor-pointer rounded-lg px-3 py-1.5 text-xs font-medium"
                       style={{ color: "var(--text-secondary)" }}
                     >
                       Cancelar
@@ -758,10 +739,10 @@ export function CampaignDrawer({
                       type="button"
                       disabled={busy}
                       onClick={handleEncerrar}
-                      className="cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold"
+                      className="cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-semibold"
                       style={{
-                        backgroundColor: "var(--danger)",
-                        color: "var(--text-inverse)",
+                        backgroundColor: "var(--danger-solid)",
+                        color: "#ffffff",
                       }}
                     >
                       Confirmar encerramento

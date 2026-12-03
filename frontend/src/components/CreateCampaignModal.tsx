@@ -49,7 +49,7 @@ export function CreateCampaignModal({
             onClick={onClose}
             className="fixed inset-0"
             style={{
-              backgroundColor: "rgba(17, 20, 24, 0.28)",
+              backgroundColor: "var(--bg-backdrop)",
               backdropFilter: "blur(6px)",
             }}
           />
@@ -61,9 +61,8 @@ export function CreateCampaignModal({
             initial={{ opacity: 0, scale: 0.95, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="liquid-glass-strong relative z-10 w-full max-w-md p-6 sm:p-7"
-            style={{ borderRadius: "var(--radius-lg)" }}
+            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+            className="obsidian-glass-strong relative z-10 w-full max-w-md rounded-2xl p-6 sm:p-7"
           >
             <div className="mb-5 flex items-start justify-between gap-4">
               <div>
@@ -82,11 +81,7 @@ export function CreateCampaignModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Fechar janela"
-                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full"
-                style={{
-                  backgroundColor: "var(--bg-pill)",
-                  color: "var(--text-secondary)",
-                }}
+                className="btn-ghost flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -125,7 +120,7 @@ export function CreateCampaignModal({
                   value={nome}
                   onChange={(e) => setNome(e.target.value)}
                   placeholder="Ex.: Cestas básicas"
-                  className="liquid-input w-full px-3.5 py-2.5 text-sm"
+                  className="field-input w-full px-3.5 py-2.5 text-sm"
                 />
               </div>
 
@@ -146,7 +141,7 @@ export function CreateCampaignModal({
                   value={meta}
                   onChange={(e) => setMeta(e.target.value)}
                   placeholder="Ex.: 1000"
-                  className="liquid-input tabular-nums w-full px-3.5 py-2.5 text-sm"
+                  className="field-input tabular-nums w-full px-3.5 py-2.5 text-sm"
                 />
                 <p className="mt-1.5 text-xs" style={{ color: "var(--text-muted)" }}>
                   Os valores no contrato são armazenados em reais inteiros.
@@ -157,23 +152,18 @@ export function CreateCampaignModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="cursor-pointer rounded-full px-4 py-2 text-sm font-medium"
+                  className="cursor-pointer rounded-lg px-4 py-2 text-sm font-medium"
                   style={{ color: "var(--text-secondary)" }}
                 >
                   Cancelar
                 </button>
-                <motion.button
-                  whileTap={{ scale: 0.97 }}
+                <button
                   type="submit"
                   disabled={submitting}
-                  className="cursor-pointer rounded-full px-5 py-2 text-sm font-semibold disabled:opacity-50"
-                  style={{
-                    backgroundColor: "var(--bg-ink)",
-                    color: "var(--text-inverse)",
-                  }}
+                  className="btn-primary cursor-pointer rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-50"
                 >
                   {submitting ? "Assinando…" : "Criar campanha"}
-                </motion.button>
+                </button>
               </div>
             </form>
           </motion.div>
