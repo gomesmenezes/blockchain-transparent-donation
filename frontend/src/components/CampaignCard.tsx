@@ -1,11 +1,20 @@
 import { motion } from "framer-motion";
-import { ArrowUpRight, CheckCircle2, Lock, Plus } from "lucide-react";
+import {
+  ArrowUpRight,
+  CheckCircle2,
+  FileCheck2,
+  Flame,
+  HeartHandshake,
+  Lock,
+  Plus,
+} from "lucide-react";
 import type { Campanha } from "../types/blockchain";
 import { formatBRL, formatTimestamp } from "../lib/format";
 
 interface CampaignCardProps {
   campanha: Campanha;
   index: number;
+  featured?: boolean;
   onInspect: (
     campanha: Campanha,
     initialTab?: "doacoes" | "gastos" | "doar" | "gastar"
@@ -15,12 +24,14 @@ interface CampaignCardProps {
 export function CampaignCard({
   campanha,
   index,
+  featured = false,
   onInspect,
 }: CampaignCardProps) {
   const progress =
     campanha.meta > 0
       ? Math.min(100, Math.round((campanha.totalArrecadado / campanha.meta) * 100))
       : 0;
+  const remaining = Math.max(0, campanha.meta - campanha.totalArrecadado);
 
   return (
     <motion.article
@@ -35,14 +46,23 @@ export function CampaignCard({
       }}
       onClick={() => onInspect(campanha, "doacoes")}
       className="campaign-card group flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl p-6"
+      style={
+        featured
+          ? {
+              borderColor: "var(--accent-border)",
+              boxShadow:
+                "0 0 0 1px rgba(16, 185, 129, 0.24), 0 22px 46px -16px rgba(16, 185, 129, 0.22)",
+            }
+          : undefined
+      }
     >
-      {/* Subtle top emerald highlight for campaigns that hit their goal */}
-      {campanha.metaAtingida && (
+      {/* Top emerald highlight for featured or goal-reached campaigns */}
+      {(featured || campanha.metaAtingida) && (
         <div
           className="pointer-events-none absolute inset-x-0 top-0 h-[2px]"
           style={{
             background:
-              "linear-gradient(90deg, transparent 0%, rgba(16, 185, 129, 0.8) 50%, transparent 100%)",
+              "linear-gradient(90deg, transparent 0%, rgba(16, 185, 129, 0.9) 50%, transparent 100%)",
           }}
           aria-hidden="true"
         />
@@ -58,7 +78,20 @@ export function CampaignCard({
             Campanha #{campanha.id}
           </span>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center justify-end gap-1.5">
+            {featured && remaining > 0 && (
+              <span
+                className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-semibold"
+                style={{
+                  backgroundColor: "var(--accent-soft)",
+                  color: "var(--accent-bright)",
+                  border: "1px solid var(--accent-border)",
+                }}
+              >
+                <Flame className="h-3 w-3" />
+                Faltam {formatBRL(remaining)}
+              </span>
+            )}
             {campanha.metaAtingida && (
               <span
                 className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-medium"
@@ -101,9 +134,36 @@ export function CampaignCard({
         >
           {campanha.nome}
         </h3>
-        <p className="mb-5 text-xs" style={{ color: "var(--text-muted)" }}>
+        <p className="mb-3 text-xs" style={{ color: "var(--text-muted)" }}>
           Criada em {formatTimestamp(campanha.dataCriacao)}
         </p>
+
+        {/* Verifiable on-chain proof strip (precise numbers) */}
+        <div
+          className="mb-4 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs"
+          style={{ color: "var(--text-secondary)" }}
+        >
+          <span className="inline-flex items-center gap-1.5">
+            <HeartHandshake
+              className="h-3.5 w-3.5"
+              style={{ color: "var(--accent-bright)" }}
+            />
+            <span className="tabular-nums font-medium">
+              {campanha.doacoesCount}{" "}
+              {campanha.doacoesCount === 1 ? "doação" : "doações"}
+            </span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <FileCheck2
+              className="h-3.5 w-3.5"
+              style={{ color: "var(--text-muted)" }}
+            />
+            <span className="tabular-nums font-medium">
+              {campanha.gastosCount}{" "}
+              {campanha.gastosCount === 1 ? "comprovante" : "comprovantes"}
+            </span>
+          </span>
+        </div>
 
         {/* Animated emerald progress bar */}
         <div className="mb-5">
@@ -194,12 +254,12 @@ export function CampaignCard({
           type="button"
           onClick={(e) => {
             e.stopPropagation();
-            onInspect(campanha, "doacoes");
+            onInspect(campanha, campanha.gastosCount > 0 ? "gastos" : "doacoes");
           }}
           className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium transition-colors group-hover:text-[var(--text-primary)]"
           style={{ color: "var(--text-secondary)" }}
         >
-          <span>Ver detalhes</span>
+          <span>Ver comprovantes</span>
           <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </button>
 
@@ -214,7 +274,7 @@ export function CampaignCard({
             className="btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold"
           >
             <Plus className="h-3.5 w-3.5" />
-            <span>Doar</span>
+            <span>Doar agora</span>
           </motion.button>
         )}
       </div>

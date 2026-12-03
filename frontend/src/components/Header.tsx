@@ -29,6 +29,7 @@ interface HeaderProps {
   nodeOnline: boolean;
   contractDeployed: boolean;
   contractAddress: string;
+  auditRecordsCount: number;
   onConnectWallet: () => void;
   onSelectMetaMaskAccount: (address: string) => void;
   onSelectLocalAccount: (role: "hardhat-ong" | "hardhat-doador") => void;
@@ -49,6 +50,7 @@ export function Header({
   nodeOnline,
   contractDeployed,
   contractAddress,
+  auditRecordsCount,
   onConnectWallet,
   onSelectMetaMaskAccount,
   onSelectLocalAccount,
@@ -192,7 +194,11 @@ export function Header({
             type="button"
             onClick={onOpenInspector}
             className="btn-ghost flex cursor-pointer items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-medium"
-            title="Ver detalhes da rede e do contrato"
+            title={
+              networkReady && contractAddress
+                ? `Inspecionar contrato público (${contractAddress})`
+                : "Ver detalhes da rede e do contrato"
+            }
           >
             <span className="relative flex h-2 w-2" aria-hidden="true">
               {networkReady && (
@@ -210,9 +216,13 @@ export function Header({
                 }}
               />
             </span>
-            <span className="font-mono-code hidden md:inline">
+            <span className="hidden md:inline">
               {networkReady
-                ? `31337 · ${shortenAddress(contractAddress, 3)}`
+                ? auditRecordsCount > 0
+                  ? `Contrato público · ${auditRecordsCount} ${
+                      auditRecordsCount === 1 ? "registro" : "registros"
+                    }`
+                  : "Contrato público ativo"
                 : nodeOnline
                   ? "Sem contrato"
                   : "Rede offline"}

@@ -8,6 +8,8 @@ export interface Campanha {
   aberta: boolean;
   metaAtingida: boolean;
   dataCriacao: number;
+  doacoesCount: number;
+  gastosCount: number;
 }
 
 export interface Doacao {

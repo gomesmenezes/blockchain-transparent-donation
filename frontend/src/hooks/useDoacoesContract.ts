@@ -290,10 +290,10 @@ export function useDoacoesContract() {
           aberta: Boolean(raw.aberta),
           metaAtingida: Boolean(atingida),
           dataCriacao: Number(raw.dataCriacao),
+          doacoesCount: 0,
+          gastosCount: 0,
         });
       }
-
-      setCampanhas(loadedCampanhas.reverse());
 
       // Query all 4 event types for audit feed
       const [evCriadas, evDoacoes, evGastos, evEncerradas] = await Promise.all([
@@ -303,6 +303,8 @@ export function useDoacoesContract() {
         contract.queryFilter(contract.filters.CampanhaEncerrada(), 0, "latest"),
       ]);
 
+      const doacoesByCampanha = new Map<number, number>();
+      const gastosByCampanha = new Map<number, number>();
       const parsedEvents: OnChainEvent[] = [];
 
       for (const log of evCriadas) {
@@ -320,12 +322,14 @@ export function useDoacoesContract() {
 
       for (const log of evDoacoes) {
         if ("args" in log && log.args) {
+          const cid = Number(log.args[0]);
+          doacoesByCampanha.set(cid, (doacoesByCampanha.get(cid) ?? 0) + 1);
           parsedEvents.push({
             id: `${log.transactionHash}-${log.index}`,
             type: "DoacaoRegistrada",
             blockNumber: log.blockNumber,
             transactionHash: log.transactionHash,
-            summary: `Doação de ${formatBRL(Number(log.args[2]))} na campanha #${Number(log.args[0])}`,
+            summary: `Doação de ${formatBRL(Number(log.args[2]))} na campanha #${cid}`,
             detail: `Doador: ${shortenAddress(String(log.args[1]))}`,
           });
         }
@@ -333,16 +337,25 @@ export function useDoacoesContract() {
 
       for (const log of evGastos) {
         if ("args" in log && log.args) {
+          const cid = Number(log.args[0]);
+          gastosByCampanha.set(cid, (gastosByCampanha.get(cid) ?? 0) + 1);
           parsedEvents.push({
             id: `${log.transactionHash}-${log.index}`,
             type: "GastoRegistrado",
             blockNumber: log.blockNumber,
             transactionHash: log.transactionHash,
-            summary: `Gasto de ${formatBRL(Number(log.args[1]))} na campanha #${Number(log.args[0])}`,
+            summary: `Gasto de ${formatBRL(Number(log.args[1]))} na campanha #${cid}`,
             detail: `${String(log.args[2])} (para ${shortenAddress(String(log.args[3]))})`,
           });
         }
       }
+
+      for (const c of loadedCampanhas) {
+        c.doacoesCount = doacoesByCampanha.get(c.id) ?? 0;
+        c.gastosCount = gastosByCampanha.get(c.id) ?? 0;
+      }
+
+      setCampanhas(loadedCampanhas.reverse());
 
       for (const log of evEncerradas) {
         if ("args" in log && log.args) {
