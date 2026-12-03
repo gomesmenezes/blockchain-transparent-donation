@@ -1,0 +1,82 @@
+import { readFileSync, existsSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { ethers } from "ethers";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const rootDir = resolve(__dirname, "..");
+const deploymentPath = resolve(
+  rootDir,
+  "frontend/src/contracts/DoacoesTransparentes.json"
+);
+
+if (!existsSync(deploymentPath)) {
+  console.error("Execute `npm run deploy:local` antes de popular dados de exemplo.");
+  process.exit(1);
+}
+
+const deployment = JSON.parse(readFileSync(deploymentPath, "utf8"));
+if (!deployment.address) {
+  console.error("Endereço do contrato não encontrado em DoacoesTransparentes.json.");
+  process.exit(1);
+}
+
+const provider = new ethers.JsonRpcProvider(deployment.rpcUrl);
+const accounts = await provider.listAccounts();
+
+if (accounts.length < 4) {
+  console.error("Nó Hardhat precisa estar ativo com contas locais.");
+  process.exit(1);
+}
+
+const [ong, doador1, doador2, fornecedor] = accounts;
+const contratoOng = new ethers.Contract(deployment.address, deployment.abi, ong);
+const contratoDoador1 = new ethers.Contract(deployment.address, deployment.abi, doador1);
+const contratoDoador2 = new ethers.Contract(deployment.address, deployment.abi, doador2);
+
+console.log(`Conectado ao contrato ${deployment.address}`);
+console.log(`ONG (Conta #0): ${ong.address}`);
+
+// Campanha 1 — Cestas básicas (roteiro da Fase 1)
+await (await contratoOng.criarCampanha("Cestas básicas — Bairro Itararé", 1000n)).wait();
+await (await contratoDoador1.doar(1n, 500n)).wait();
+await (await contratoDoador2.doar(1n, 200n)).wait();
+await (
+  await contratoOng.registrarGasto(
+    1n,
+    300n,
+    "Compra de 6 cestas básicas em atacarejo local",
+    fornecedor.address,
+    "NF-12345"
+  )
+).wait();
+
+// Campanha 2 — Kit Escolar 2026 (meta atingida)
+await (await contratoOng.criarCampanha("Kit Escolar — Comunidade Pedregal", 1500n)).wait();
+await (await contratoDoador1.doar(2n, 900n)).wait();
+await (await contratoDoador2.doar(2n, 650n)).wait();
+await (
+  await contratoOng.registrarGasto(
+    2n,
+    820n,
+    "Cadernos, mochilas e estojos para 20 alunos",
+    fornecedor.address,
+    "NF-98412"
+  )
+).wait();
+
+// Campanha 3 — Apoio a famílias atingidas por chuvas (encerrada com saldo remanescente)
+await (await contratoOng.criarCampanha("Apoio Emergencial — Chuvas", 800n)).wait();
+await (await contratoDoador2.doar(3n, 800n)).wait();
+await (await contratoOng.encerrarCampanha(3n)).wait();
+await (
+  await contratoOng.registrarGasto(
+    3n,
+    550n,
+    "Colchões e água mineral entregues às famílias",
+    fornecedor.address,
+    "NF-77201"
+  )
+).wait();
+
+console.log("Dados de demonstração registrados na blockchain local!");
