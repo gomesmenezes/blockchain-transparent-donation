@@ -200,7 +200,7 @@ export function CampaignDrawer({
           <motion.aside
             role="dialog"
             aria-modal="true"
-            aria-label={`Auditoria da campanha ${campanha.nome}`}
+            aria-label={`Detalhes da campanha ${campanha.nome}`}
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
@@ -296,7 +296,7 @@ export function CampaignDrawer({
                 </div>
                 <div>
                   <span className="block text-[11px]" style={{ color: "var(--text-muted)" }}>
-                    Gasto declarado
+                    Gasto
                   </span>
                   <span
                     className="tabular-nums text-base font-semibold"
@@ -307,7 +307,7 @@ export function CampaignDrawer({
                 </div>
                 <div>
                   <span className="block text-[11px]" style={{ color: "var(--text-muted)" }}>
-                    Saldo contábil
+                    Disponível
                   </span>
                   <span
                     className="tabular-nums text-base font-semibold"
@@ -369,7 +369,7 @@ export function CampaignDrawer({
                 <div>
                   <div className="mb-3 flex items-center justify-between">
                     <h3 className="text-sm font-semibold">
-                      Histórico público de doações ({doacoes.length})
+                      Doações registradas ({doacoes.length})
                     </h3>
                     <span className="text-xs" style={{ color: "var(--text-muted)" }}>
                       listarDoacoes({campanha.id})
@@ -378,16 +378,16 @@ export function CampaignDrawer({
 
                   {loadingDetails ? (
                     <p className="py-8 text-center text-sm" style={{ color: "var(--text-muted)" }}>
-                      Consultando blockchain…
+                      Carregando...
                     </p>
                   ) : doacoes.length === 0 ? (
                     <div
                       className="rounded-2xl border border-dashed p-8 text-center"
                       style={{ borderColor: "var(--border-strong)" }}
                     >
-                      <p className="text-sm font-medium">Nenhuma doação registrada ainda</p>
+                      <p className="text-sm font-medium">Nenhuma doação por enquanto</p>
                       <p className="mt-1 text-xs" style={{ color: "var(--text-muted)" }}>
-                        Qualquer carteira conectada pode registrar uma doação declarada enquanto a campanha estiver aberta.
+                        Qualquer pessoa com a carteira conectada pode registrar uma doação enquanto a campanha estiver aberta.
                       </p>
                     </div>
                   ) : (
@@ -440,7 +440,7 @@ export function CampaignDrawer({
                 <div>
                   <div className="mb-3 flex items-center justify-between">
                     <h3 className="text-sm font-semibold">
-                      Prestação de contas ({gastos.length})
+                      Gastos e comprovantes ({gastos.length})
                     </h3>
                     <span className="text-xs" style={{ color: "var(--text-muted)" }}>
                       listarGastos({campanha.id})
@@ -449,16 +449,16 @@ export function CampaignDrawer({
 
                   {loadingDetails ? (
                     <p className="py-8 text-center text-sm" style={{ color: "var(--text-muted)" }}>
-                      Consultando blockchain…
+                      Carregando...
                     </p>
                   ) : gastos.length === 0 ? (
                     <div
                       className="rounded-2xl border border-dashed p-8 text-center"
                       style={{ borderColor: "var(--border-strong)" }}
                     >
-                      <p className="text-sm font-medium">Nenhum gasto registrado</p>
+                      <p className="text-sm font-medium">Nenhum gasto por enquanto</p>
                       <p className="mt-1 text-xs" style={{ color: "var(--text-muted)" }}>
-                        Quando a ONG registrar despesas com nota fiscal ou comprovante, elas aparecerão aqui para auditoria.
+                        Quando a ONG lançar os gastos com nota fiscal ou comprovante, eles aparecem aqui.
                       </p>
                     </div>
                   ) : (
@@ -488,7 +488,7 @@ export function CampaignDrawer({
                                   {g.descricao}
                                 </p>
                                 <p className="mt-1 text-xs" style={{ color: "var(--text-muted)" }}>
-                                  Destinatário:{" "}
+                                  Pago para:{" "}
                                   <span className="font-mono-code" title={g.destinatario}>
                                     {shortenAddress(g.destinatario, 6)}
                                   </span>
@@ -528,9 +528,9 @@ export function CampaignDrawer({
               {activeTab === "doar" && (
                 <form onSubmit={handleDoar} className="space-y-4">
                   <div>
-                    <h3 className="text-base font-semibold">Registrar doação declarada</h3>
+                    <h3 className="text-base font-semibold">Registrar doação</h3>
                     <p className="mt-1 text-xs leading-relaxed" style={{ color: "var(--text-secondary)" }}>
-                      O pagamento (como Pix) ocorre fora do contrato. Esta transação registra de forma imutável a sua carteira, o valor em reais inteiros e a data na blockchain.
+                      O pagamento em si (como um Pix) acontece fora daqui. Este registro só salva na blockchain a sua carteira, o valor em reais e a data.
                     </p>
                   </div>
 
@@ -545,8 +545,8 @@ export function CampaignDrawer({
                     >
                       <Lock className="mt-0.5 h-4 w-4 shrink-0" />
                       <span>
-                        Esta campanha está encerrada. O contrato bloqueia novas doações com{" "}
-                        <strong className="font-semibold">“Campanha encerrada”</strong>.
+                        Esta campanha já foi encerrada. O contrato não aceita novas doações e retorna{" "}
+                        <strong className="font-semibold">"Campanha encerrada"</strong>.
                       </span>
                     </div>
                   )}
@@ -556,7 +556,7 @@ export function CampaignDrawer({
                       htmlFor="valor-doacao"
                       className="mb-1.5 block text-sm font-medium"
                     >
-                      Valor da doação (R$ inteiros)
+                      Valor da doação (em R$, sem centavos)
                     </label>
                     <input
                       id="valor-doacao"
@@ -592,7 +592,7 @@ export function CampaignDrawer({
                       className="btn-ink flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold"
                     >
                       <Wallet className="h-4 w-4" />
-                      <span>Conectar MetaMask para doar</span>
+                      <span>Conectar carteira para doar</span>
                     </button>
                   ) : !isCorrectNetwork ? (
                     <button
@@ -605,7 +605,7 @@ export function CampaignDrawer({
                         border: "1px solid var(--amber-border)",
                       }}
                     >
-                      Trocar para rede Hardhat Local (31337)
+                      Mudar para a rede local (31337)
                     </button>
                   ) : (
                     <button
@@ -613,7 +613,7 @@ export function CampaignDrawer({
                       disabled={busy}
                       className="btn-primary w-full cursor-pointer rounded-lg py-2.5 text-sm font-semibold disabled:opacity-50"
                     >
-                      {busy ? "Confirmando no MetaMask…" : "Assinar e registrar doação"}
+                      {busy ? "Aguardando confirmação..." : "Confirmar doação"}
                     </button>
                   )}
                 </form>
@@ -622,16 +622,16 @@ export function CampaignDrawer({
               {activeTab === "gastar" && canAdmin && (
                 <form onSubmit={handleRegistrarGasto} className="space-y-4">
                   <div>
-                    <h3 className="text-base font-semibold">Registrar gasto da campanha</h3>
+                    <h3 className="text-base font-semibold">Lançar gasto</h3>
                     <p className="mt-1 text-xs leading-relaxed" style={{ color: "var(--text-secondary)" }}>
-                      Exclusivo da carteira ONG. O valor não pode exceder o saldo contábil disponível ({formatBRL(campanha.saldo)}). Gastos também podem ser lançados após o encerramento da campanha.
+                      Só a conta da ONG pode lançar gastos. O valor não pode passar do saldo disponível ({formatBRL(campanha.saldo)}). Também dá para lançar gastos depois que a campanha fecha.
                     </p>
                   </div>
 
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
                       <label htmlFor="gasto-valor" className="mb-1.5 block text-sm font-medium">
-                        Valor (R$ inteiros)
+                        Valor (R$, sem centavos)
                       </label>
                       <input
                         id="gasto-valor"
@@ -648,7 +648,7 @@ export function CampaignDrawer({
 
                     <div>
                       <label htmlFor="gasto-nf" className="mb-1.5 block text-sm font-medium">
-                        Comprovante / NF
+                        Nota fiscal ou comprovante
                       </label>
                       <input
                         id="gasto-nf"
@@ -664,7 +664,7 @@ export function CampaignDrawer({
 
                   <div>
                     <label htmlFor="gasto-desc" className="mb-1.5 block text-sm font-medium">
-                      Descrição da despesa
+                      O que foi pago
                     </label>
                     <input
                       id="gasto-desc"
@@ -679,7 +679,7 @@ export function CampaignDrawer({
 
                   <div>
                     <label htmlFor="gasto-dest" className="mb-1.5 block text-sm font-medium">
-                      Endereço do fornecedor / destinatário
+                      Carteira de quem recebeu
                     </label>
                     <input
                       id="gasto-dest"
@@ -697,7 +697,7 @@ export function CampaignDrawer({
                     disabled={busy}
                     className="btn-ink w-full cursor-pointer rounded-lg py-2.5 text-sm font-semibold disabled:opacity-50"
                   >
-                    {busy ? "Confirmando no MetaMask…" : "Assinar e registrar gasto"}
+                    {busy ? "Aguardando confirmação..." : "Confirmar gasto"}
                   </button>
                 </form>
               )}

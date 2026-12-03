@@ -179,7 +179,7 @@ export function Header({
               className="hidden text-[11px] sm:block"
               style={{ color: "var(--text-muted)" }}
             >
-              Auditoria pública on-chain
+              Contas abertas na blockchain
             </span>
           </div>
         </div>
@@ -192,7 +192,7 @@ export function Header({
             type="button"
             onClick={onOpenInspector}
             className="btn-ghost flex cursor-pointer items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-medium"
-            title="Inspecionar contrato, rede e eventos"
+            title="Ver detalhes da rede e do contrato"
           >
             <span className="relative flex h-2 w-2" aria-hidden="true">
               {networkReady && (
@@ -214,8 +214,8 @@ export function Header({
               {networkReady
                 ? `31337 · ${shortenAddress(contractAddress, 3)}`
                 : nodeOnline
-                  ? "Sem deploy"
-                  : "Nó offline"}
+                  ? "Sem contrato"
+                  : "Rede offline"}
             </span>
             <SlidersHorizontal className="h-3.5 w-3.5 opacity-70" />
           </motion.button>
@@ -234,7 +234,7 @@ export function Header({
               }}
             >
               <AlertTriangle className="h-3.5 w-3.5" />
-              <span>Trocar para Hardhat (31337)</span>
+              <span>Mudar para rede local (31337)</span>
             </motion.button>
           )}
 
@@ -326,7 +326,7 @@ export function Header({
                       className="px-2 pb-1 text-[11px] font-medium"
                       style={{ color: "var(--text-muted)" }}
                     >
-                      Contas conectadas no MetaMask
+                      Contas no MetaMask
                     </p>
 
                     {metaMaskAccounts.length > 0 && (
@@ -397,7 +397,7 @@ export function Header({
                       <span className="inline-flex items-center gap-2">
                         <Wallet className="h-3.5 w-3.5" />
                         {metaMaskAccounts.length > 0
-                          ? "Autorizar / trocar no MetaMask"
+                          ? "Trocar conta no MetaMask"
                           : "Conectar MetaMask"}
                       </span>
                       {!hasMetaMask && (
@@ -420,7 +420,7 @@ export function Header({
                       className="px-2 pb-1 text-[11px] font-medium"
                       style={{ color: "var(--text-muted)" }}
                     >
-                      Contas locais Hardhat
+                      Contas de teste (Hardhat)
                     </p>
 
                     <button
@@ -493,7 +493,7 @@ export function Header({
                         style={{ color: "var(--text-secondary)" }}
                       >
                         <LogOut className="h-3.5 w-3.5" />
-                        <span>Voltar para leitura</span>
+                        <span>Sair (só visualizar)</span>
                       </button>
                     )}
                   </div>

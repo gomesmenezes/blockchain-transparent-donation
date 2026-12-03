@@ -11,7 +11,7 @@ const deploymentPath = resolve(
 );
 
 if (!existsSync(deploymentPath)) {
-  console.error("Execute `npm run deploy:local` antes de popular dados de exemplo.");
+  console.error("Rode npm run deploy:local antes de carregar os dados de exemplo.");
   process.exit(1);
 }
 
@@ -25,7 +25,7 @@ const provider = new ethers.JsonRpcProvider(deployment.rpcUrl);
 const accounts = await provider.listAccounts();
 
 if (accounts.length < 4) {
-  console.error("Nó Hardhat precisa estar ativo com contas locais.");
+  console.error("A rede local do Hardhat precisa estar ligada com contas de teste.");
   process.exit(1);
 }
 
@@ -37,8 +37,8 @@ const contratoDoador2 = new ethers.Contract(deployment.address, deployment.abi, 
 console.log(`Conectado ao contrato ${deployment.address}`);
 console.log(`ONG (Conta #0): ${ong.address}`);
 
-// Campanha 1 — Cestas básicas (roteiro da Fase 1)
-await (await contratoOng.criarCampanha("Cestas básicas — Bairro Itararé", 1000n)).wait();
+// Campanha 1: Cestas básicas (roteiro da Fase 1)
+await (await contratoOng.criarCampanha("Cestas básicas (Bairro Itararé)", 1000n)).wait();
 await (await contratoDoador1.doar(1n, 500n)).wait();
 await (await contratoDoador2.doar(1n, 200n)).wait();
 await (
@@ -51,8 +51,8 @@ await (
   )
 ).wait();
 
-// Campanha 2 — Kit Escolar 2026 (meta atingida)
-await (await contratoOng.criarCampanha("Kit Escolar — Comunidade Pedregal", 1500n)).wait();
+// Campanha 2: Kit escolar 2026 (meta atingida)
+await (await contratoOng.criarCampanha("Kit escolar (Comunidade Pedregal)", 1500n)).wait();
 await (await contratoDoador1.doar(2n, 900n)).wait();
 await (await contratoDoador2.doar(2n, 650n)).wait();
 await (
@@ -65,8 +65,8 @@ await (
   )
 ).wait();
 
-// Campanha 3 — Apoio a famílias atingidas por chuvas (encerrada com saldo remanescente)
-await (await contratoOng.criarCampanha("Apoio Emergencial — Chuvas", 800n)).wait();
+// Campanha 3: Apoio às famílias atingidas pelas chuvas (encerrada com saldo restante)
+await (await contratoOng.criarCampanha("Apoio às famílias (chuvas)", 800n)).wait();
 await (await contratoDoador2.doar(3n, 800n)).wait();
 await (await contratoOng.encerrarCampanha(3n)).wait();
 await (
@@ -79,4 +79,4 @@ await (
   )
 ).wait();
 
-console.log("Dados de demonstração registrados na blockchain local!");
+console.log("Campanhas de exemplo carregadas na rede local.");

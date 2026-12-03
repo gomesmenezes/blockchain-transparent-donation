@@ -72,7 +72,7 @@ export function ContractInspectorDrawer({
           <motion.aside
             role="dialog"
             aria-modal="true"
-            aria-label="Inspetor do contrato e eventos da blockchain"
+            aria-label="Detalhes da rede e do contrato"
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
@@ -89,7 +89,7 @@ export function ContractInspectorDrawer({
             >
               <div>
                 <h2 className="text-lg font-semibold tracking-[-0.02em]">
-                  Inspetor do contrato
+                  Detalhes da rede
                 </h2>
                 <p className="text-xs" style={{ color: "var(--text-muted)" }}>
                   Hardhat 3 · Ignition · ethers.js v6
@@ -108,7 +108,7 @@ export function ContractInspectorDrawer({
             <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
               {/* Connection status */}
               <section className="space-y-3">
-                <h3 className="text-sm font-semibold">Rede e contrato</h3>
+                <h3 className="text-sm font-semibold">Conexão</h3>
                 <div
                   className="space-y-2.5 rounded-xl p-4 text-xs"
                   style={{
@@ -117,17 +117,17 @@ export function ContractInspectorDrawer({
                   }}
                 >
                   <div className="flex items-center justify-between">
-                    <span style={{ color: "var(--text-muted)" }}>Status do nó</span>
+                    <span style={{ color: "var(--text-muted)" }}>Rede local</span>
                     <span
                       className="font-medium"
                       style={{ color: nodeOnline ? "var(--accent)" : "var(--danger)" }}
                     >
-                      {nodeOnline ? "Ativo (localhost)" : "Offline"}
+                      {nodeOnline ? "Conectada (localhost)" : "Fora do ar"}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span style={{ color: "var(--text-muted)" }}>RPC local</span>
+                    <span style={{ color: "var(--text-muted)" }}>Endereço RPC</span>
                     <button
                       type="button"
                       onClick={() => copyText("rpc", rpcUrl)}
@@ -148,18 +148,18 @@ export function ContractInspectorDrawer({
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span style={{ color: "var(--text-muted)" }}>Contrato implantado</span>
+                    <span style={{ color: "var(--text-muted)" }}>Contrato ativo</span>
                     <span
                       className="font-medium"
                       style={{ color: contractDeployed ? "var(--accent)" : "var(--amber)" }}
                     >
-                      {contractDeployed ? "Verificado" : "Não encontrado"}
+                      {contractDeployed ? "Sim" : "Não encontrado"}
                     </span>
                   </div>
 
                   {ongAddress && (
                     <div className="flex items-center justify-between gap-2">
-                      <span style={{ color: "var(--text-muted)" }}>Carteira ONG</span>
+                      <span style={{ color: "var(--text-muted)" }}>Conta da ONG</span>
                       <button
                         type="button"
                         onClick={() => copyText("ong", ongAddress)}
@@ -184,7 +184,7 @@ export function ContractInspectorDrawer({
                     className="block text-xs font-medium"
                     style={{ color: "var(--text-secondary)" }}
                   >
-                    Endereço do contrato DoacoesTransparentes
+                    Endereço do contrato
                   </label>
                   <div className="flex gap-2">
                     <input
@@ -220,17 +220,17 @@ export function ContractInspectorDrawer({
                       />
                       <div className="space-y-2">
                         <p className="font-semibold" style={{ color: "var(--amber)" }}>
-                          Teste de segurança on-chain (somenteONG)
+                          Testar bloqueio de permissão (somenteONG)
                         </p>
                         <p className="leading-relaxed" style={{ color: "var(--text-secondary)" }}>
-                          Na interface principal, ações administrativas ficam ocultas para doadores. Use o botão abaixo para provar que o próprio contrato Solidity bloqueia chamadas sem permissão.
+                          Na tela principal, os botões da ONG não aparecem para quem é doador. Clique abaixo para ver o próprio contrato recusar a ação.
                         </p>
                         <button
                           type="button"
                           onClick={onTestUnauthorizedCreate}
                           className="btn-ink cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-semibold"
                         >
-                          Testar criarCampanha() sem permissão
+                          Tentar criar campanha sem permissão
                         </button>
                       </div>
                     </div>
@@ -243,7 +243,7 @@ export function ContractInspectorDrawer({
                 <div className="flex items-center justify-between">
                   <h3 className="flex items-center gap-2 text-sm font-semibold">
                     <Radio className="h-3.5 w-3.5" style={{ color: "var(--accent)" }} />
-                    Eventos emitidos na blockchain ({events.length})
+                    Histórico de registros na rede ({events.length})
                   </h3>
                 </div>
 
@@ -255,7 +255,7 @@ export function ContractInspectorDrawer({
                       color: "var(--text-muted)",
                     }}
                   >
-                    Nenhum evento registrado ainda. Crie uma campanha ou registre uma doação para acompanhar os logs em tempo real.
+                    Nenhum registro por enquanto. Crie uma campanha ou faça uma doação para acompanhar tudo por aqui.
                   </p>
                 ) : (
                   <ul className="space-y-2">

@@ -127,13 +127,13 @@ export default function App() {
                 overflowWrap: "break-word",
               }}
             >
-              Registro público de doações e gastos na blockchain.
+              Acompanhe cada doação e cada gasto das campanhas.
             </h1>
             <p
               className="mt-3.5 max-w-xl text-base leading-relaxed"
               style={{ color: "var(--text-secondary)" }}
             >
-              Consulte campanhas, comprovantes e saldos diretamente no contrato inteligente. Conecte uma carteira para declarar doações ou prestar contas como ONG.
+              Qualquer pessoa pode conferir quanto entrou, quanto foi gasto e os comprovantes de cada campanha. Conecte sua carteira para registrar uma doação ou gerenciar as contas da ONG.
             </p>
           </div>
 
@@ -200,7 +200,7 @@ export default function App() {
                 className="font-mono-code text-[11px] uppercase tracking-wider"
                 style={{ color: "var(--text-muted)" }}
               >
-                Aplicado
+                Gasto
               </span>
               <ArrowUpRight
                 className="h-3.5 w-3.5"
@@ -224,7 +224,7 @@ export default function App() {
                 className="font-mono-code text-[11px] uppercase tracking-wider"
                 style={{ color: "var(--text-muted)" }}
               >
-                Saldo em caixa
+                Em caixa
               </span>
               <Landmark
                 className="h-3.5 w-3.5"
@@ -248,7 +248,7 @@ export default function App() {
                 className="font-mono-code text-[11px] uppercase tracking-wider"
                 style={{ color: "var(--text-muted)" }}
               >
-                Campanhas ativas
+                Campanhas abertas
               </span>
               <Activity
                 className="h-3.5 w-3.5"
@@ -289,7 +289,7 @@ export default function App() {
                 </div>
                 <div>
                   <h2 className="text-sm font-semibold">
-                    Conexão com o nó local Hardhat
+                    Rede local fora do ar
                   </h2>
                   <p
                     className="mt-1 text-sm"
@@ -386,7 +386,7 @@ export default function App() {
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Buscar campanha ou #ID"
+                placeholder="Buscar campanha ou número"
                 className="field-input w-full py-2 pr-3.5 pl-9 text-sm"
               />
             </div>
@@ -423,16 +423,16 @@ export default function App() {
           >
             <p className="text-base font-semibold">
               {bc.campanhas.length === 0
-                ? "Nenhuma campanha registrada neste contrato"
-                : "Nenhuma campanha corresponde ao filtro atual"}
+                ? "Ainda não há campanhas por aqui"
+                : "Nenhuma campanha encontrada com esse filtro"}
             </p>
             <p
               className="mt-1.5 max-w-md text-sm"
               style={{ color: "var(--text-secondary)" }}
             >
               {bc.campanhas.length === 0
-                ? "Conecte a carteira da ONG para criar a primeira campanha, ou execute npm run seed:local para popular dados de demonstração."
-                : "Limpe a busca ou alterne o filtro para ver todas as campanhas."}
+                ? "Entre com a carteira da ONG para criar a primeira campanha, ou rode npm run seed:local para carregar exemplos."
+                : "Limpe a busca ou mude o filtro para ver todas."}
             </p>
             {bc.campanhas.length === 0 && bc.isOng && bc.isCorrectNetwork && (
               <motion.button

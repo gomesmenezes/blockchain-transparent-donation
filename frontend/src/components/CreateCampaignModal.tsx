@@ -74,7 +74,7 @@ export function CreateCampaignModal({
                   Nova campanha
                 </h2>
                 <p className="mt-1 text-sm" style={{ color: "var(--text-secondary)" }}>
-                  Registra uma nova campanha pública no contrato inteligente.
+                  Cria uma campanha aberta para receber doações.
                 </p>
               </div>
               <button
@@ -98,8 +98,8 @@ export function CreateCampaignModal({
               >
                 <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>
-                  A carteira conectada não é a ONG administradora. Se enviar esta transação, o contrato irá revertê-la com{" "}
-                  <strong className="font-semibold">“Apenas a ONG pode executar esta funcao”</strong>.
+                  Esta carteira não é a da ONG. Se tentar enviar, o contrato bloqueia com o erro{" "}
+                  <strong className="font-semibold">"Apenas a ONG pode executar esta funcao"</strong>.
                 </span>
               </div>
             )}
@@ -130,7 +130,7 @@ export function CreateCampaignModal({
                   className="mb-1.5 block text-sm font-medium"
                   style={{ color: "var(--text-primary)" }}
                 >
-                  Meta de arrecadação (R$ inteiros)
+                  Meta (em R$, sem centavos)
                 </label>
                 <input
                   id="campaign-meta"
@@ -144,7 +144,7 @@ export function CreateCampaignModal({
                   className="field-input tabular-nums w-full px-3.5 py-2.5 text-sm"
                 />
                 <p className="mt-1.5 text-xs" style={{ color: "var(--text-muted)" }}>
-                  Os valores no contrato são armazenados em reais inteiros.
+                  Os valores são guardados em reais inteiros, sem centavos.
                 </p>
               </div>
 
@@ -162,7 +162,7 @@ export function CreateCampaignModal({
                   disabled={submitting}
                   className="btn-primary cursor-pointer rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-50"
                 >
-                  {submitting ? "Assinando…" : "Criar campanha"}
+                  {submitting ? "Aguardando confirmação..." : "Criar campanha"}
                 </button>
               </div>
             </form>

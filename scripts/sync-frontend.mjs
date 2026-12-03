@@ -19,7 +19,7 @@ const outputPath = resolve(
 );
 
 if (!existsSync(artifactPath)) {
-  console.error("Artefato não encontrado. Execute `npm run compile` primeiro.");
+  console.error("Arquivo compilado não encontrado. Rode npm run compile primeiro.");
   process.exit(1);
 }
 
@@ -43,6 +43,6 @@ const payload = {
 mkdirSync(dirname(outputPath), { recursive: true });
 writeFileSync(outputPath, JSON.stringify(payload, null, 2) + "\n", "utf8");
 
-console.log(`Frontend sincronizado com sucesso!`);
+console.log("Frontend atualizado:");
 console.log(`  Arquivo:  ${outputPath}`);
-console.log(`  Contrato: ${address || "(ainda não implantado)"}`);
+console.log(`  Contrato: ${address || "(ainda não publicado)"}`);

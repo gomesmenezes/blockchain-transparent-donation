@@ -199,7 +199,7 @@ export function CampaignCard({
           className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium transition-colors group-hover:text-[var(--text-primary)]"
           style={{ color: "var(--text-secondary)" }}
         >
-          <span>Auditar lançamentos</span>
+          <span>Ver detalhes</span>
           <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </button>
 

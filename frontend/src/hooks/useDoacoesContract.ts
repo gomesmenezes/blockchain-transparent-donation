@@ -120,7 +120,7 @@ export function useDoacoesContract() {
 
   const getWriteContract = useCallback(async () => {
     if (!contractAddress || !ethers.isAddress(contractAddress)) {
-      throw new Error("Endereço do contrato não configurado. Execute o deploy local.");
+      throw new Error("O endereço do contrato não está configurado. Rode o deploy local primeiro.");
     }
 
     if (walletMode === "hardhat-ong" || walletMode === "hardhat-doador") {
@@ -131,7 +131,7 @@ export function useDoacoesContract() {
 
     const ethereum = getMetaMaskProvider();
     if (!ethereum) {
-      throw new Error("MetaMask não encontrado. Instale a extensão ou use uma conta local Hardhat.");
+      throw new Error("MetaMask não encontrado no navegador. Instale a extensão ou escolha uma conta de teste no menu.");
     }
 
     const browserProvider = new ethers.BrowserProvider(ethereum);
@@ -139,7 +139,7 @@ export function useDoacoesContract() {
     const network = await browserProvider.getNetwork();
 
     if (Number(network.chainId) !== HARDHAT_CHAIN_ID) {
-      throw new Error("Selecione a rede Hardhat Local (Chain ID 31337) no MetaMask.");
+      throw new Error("Mude para a rede Hardhat Local (Chain ID 31337) no MetaMask.");
     }
 
     const signer = account
@@ -230,7 +230,7 @@ export function useDoacoesContract() {
       setCampanhas([]);
       setEvents([]);
       setNodeError(
-        "Nó Hardhat offline em http://127.0.0.1:8545. Inicie com `npm run node` e faça o deploy com `npm run deploy:local`."
+        "A rede local em http://127.0.0.1:8545 está fora do ar. Inicie com npm run node e depois rode npm run deploy:local."
       );
       setLoading(false);
       return;
@@ -241,7 +241,7 @@ export function useDoacoesContract() {
       setCampanhas([]);
       setEvents([]);
       setNodeError(
-        "Contrato ainda não implantado. Execute `npm run deploy:local` em um segundo terminal."
+        "O contrato ainda não foi publicado. Rode npm run deploy:local em outro terminal."
       );
       setLoading(false);
       return;
@@ -254,7 +254,7 @@ export function useDoacoesContract() {
         setCampanhas([]);
         setEvents([]);
         setNodeError(
-          `Nenhum contrato encontrado em ${shortenAddress(contractAddress)}. Se você reiniciou o nó Hardhat, execute \`npm run deploy:local\` novamente.`
+          `Não há contrato em ${shortenAddress(contractAddress)}. Se você reiniciou a rede local, rode npm run deploy:local de novo.`
         );
         setLoading(false);
         return;
@@ -313,7 +313,7 @@ export function useDoacoesContract() {
             blockNumber: log.blockNumber,
             transactionHash: log.transactionHash,
             summary: `Campanha #${Number(log.args[0])} criada: ${String(log.args[1])}`,
-            detail: `Meta definida em ${formatBRL(Number(log.args[2]))}`,
+            detail: `Meta de ${formatBRL(Number(log.args[2]))}`,
           });
         }
       }
@@ -326,7 +326,7 @@ export function useDoacoesContract() {
             blockNumber: log.blockNumber,
             transactionHash: log.transactionHash,
             summary: `Doação de ${formatBRL(Number(log.args[2]))} na campanha #${Number(log.args[0])}`,
-            detail: `Doador ${shortenAddress(String(log.args[1]))}`,
+            detail: `Doador: ${shortenAddress(String(log.args[1]))}`,
           });
         }
       }
@@ -339,7 +339,7 @@ export function useDoacoesContract() {
             blockNumber: log.blockNumber,
             transactionHash: log.transactionHash,
             summary: `Gasto de ${formatBRL(Number(log.args[1]))} na campanha #${Number(log.args[0])}`,
-            detail: `${String(log.args[2])} → ${shortenAddress(String(log.args[3]))}`,
+            detail: `${String(log.args[2])} (para ${shortenAddress(String(log.args[3]))})`,
           });
         }
       }
@@ -351,8 +351,8 @@ export function useDoacoesContract() {
             type: "CampanhaEncerrada",
             blockNumber: log.blockNumber,
             transactionHash: log.transactionHash,
-            summary: `Campanha #${Number(log.args[0])} encerrada para novas doações`,
-            detail: "Prestação de contas de gastos permanece habilitada dentro do saldo",
+            summary: `Campanha #${Number(log.args[0])} encerrada`,
+            detail: "Não recebe mais doações, mas a ONG ainda pode lançar gastos com o saldo restante.",
           });
         }
       }
@@ -414,7 +414,7 @@ export function useDoacoesContract() {
         phase: "error",
         action: "Conectar MetaMask",
         message:
-          "Extensão MetaMask não detectada neste navegador. Instale a extensão ou use o modo Conta Local Hardhat no menu da carteira.",
+          "MetaMask não encontrado neste navegador. Instale a extensão ou use uma conta de teste no menu da carteira.",
       });
       return;
     }
@@ -528,7 +528,7 @@ export function useDoacoesContract() {
         setTxFeedback({
           phase: "signing",
           action,
-          message: "Confirme a assinatura da transação no MetaMask…",
+          message: "Confirme a operação na carteira...",
         });
 
         const contract = await getWriteContract();
@@ -537,7 +537,7 @@ export function useDoacoesContract() {
         setTxFeedback({
           phase: "pending",
           action,
-          message: "Transação enviada ao nó Hardhat. Aguardando confirmação…",
+          message: "Enviado para a rede. Aguardando confirmação...",
           hash: tx.hash,
         });
 
@@ -546,7 +546,7 @@ export function useDoacoesContract() {
         setTxFeedback({
           phase: "confirmed",
           action,
-          message: "Registro confirmado e gravado na blockchain.",
+          message: "Tudo certo. Registro salvo na blockchain.",
           hash: tx.hash,
           blockNumber: receipt?.blockNumber,
         });
