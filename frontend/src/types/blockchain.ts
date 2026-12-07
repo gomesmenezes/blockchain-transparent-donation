@@ -4,6 +4,7 @@ export interface Campanha {
   meta: number;
   totalArrecadado: number;
   totalGasto: number;
+  totalPendente: number;
   saldo: number;
   aberta: boolean;
   metaAtingida: boolean;
@@ -12,10 +13,15 @@ export interface Campanha {
   gastosCount: number;
 }
 
+export type StatusDoacao = "pendente" | "confirmada" | "rejeitada";
+
 export interface Doacao {
+  indice: number; // posição original no contrato (usada para confirmar/rejeitar)
   doador: string;
   valor: number;
   data: number;
+  comprovantePix: string;
+  status: StatusDoacao;
 }
 
 export interface Gasto {
@@ -29,6 +35,8 @@ export interface Gasto {
 export type OnChainEventType =
   | "CampanhaCriada"
   | "DoacaoRegistrada"
+  | "DoacaoConfirmada"
+  | "DoacaoRejeitada"
   | "GastoRegistrado"
   | "CampanhaEncerrada";
 

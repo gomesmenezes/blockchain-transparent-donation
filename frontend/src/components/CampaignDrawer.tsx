@@ -4,6 +4,7 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   CheckCircle2,
+  Clock,
   FileText,
   Lock,
   Wallet,
@@ -24,7 +25,9 @@ interface CampaignDrawerProps {
   onSwitchNetwork: () => void;
   onClose: () => void;
   fetchDetails: (id: number) => Promise<{ doacoes: Doacao[]; gastos: Gasto[] }>;
-  onDoar: (id: number, valor: number) => Promise<boolean>;
+  onDoar: (id: number, valor: number, comprovantePix: string) => Promise<boolean>;
+  onConfirmarDoacao: (id: number, indice: number) => Promise<boolean>;
+  onRejeitarDoacao: (id: number, indice: number) => Promise<boolean>;
   onRegistrarGasto: (
     id: number,
     valor: number,
@@ -46,6 +49,8 @@ export function CampaignDrawer({
   onClose,
   fetchDetails,
   onDoar,
+  onConfirmarDoacao,
+  onRejeitarDoacao,
   onRegistrarGasto,
   onEncerrar,
 }: CampaignDrawerProps) {
@@ -72,6 +77,8 @@ export function CampaignDrawer({
 
   // Donation form
   const [valorDoacao, setValorDoacao] = useState("");
+  const [comprovantePix, setComprovantePix] = useState("");
+  const pixValido = /^E[A-Z0-9]{31}$/.test(comprovantePix.trim().toUpperCase());
   // Expense form
   const [valorGasto, setValorGasto] = useState("");
   const [descricao, setDescricao] = useState("");
@@ -116,18 +123,33 @@ export function CampaignDrawer({
     e.preventDefault();
     if (!campanha) return;
     const valor = Number(valorDoacao);
-    if (!Number.isInteger(valor) || valor <= 0) return;
+    if (!Number.isInteger(valor) || valor <= 0 || !pixValido) return;
 
     setBusy(true);
-    const ok = await onDoar(campanha.id, valor);
+    const ok = await onDoar(campanha.id, valor, comprovantePix);
     setBusy(false);
 
     if (ok) {
       setValorDoacao("");
+      setComprovantePix("");
       const updated = await fetchDetails(campanha.id);
       setDoacoes(updated.doacoes);
       setGastos(updated.gastos);
       setActiveTab("doacoes");
+    }
+  }
+
+  async function handleValidar(indice: number, confirmar: boolean) {
+    if (!campanha) return;
+    setBusy(true);
+    const ok = confirmar
+      ? await onConfirmarDoacao(campanha.id, indice)
+      : await onRejeitarDoacao(campanha.id, indice);
+    setBusy(false);
+    if (ok) {
+      const updated = await fetchDetails(campanha.id);
+      setDoacoes(updated.doacoes);
+      setGastos(updated.gastos);
     }
   }
 
@@ -318,6 +340,22 @@ export function CampaignDrawer({
                 </div>
               </div>
 
+              {campanha.totalPendente > 0 && (
+                <div
+                  className="mt-3 flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs"
+                  style={{
+                    backgroundColor: "var(--amber-soft)",
+                    border: "1px solid var(--amber-border)",
+                    color: "var(--amber)",
+                  }}
+                >
+                  <Clock className="h-4 w-4 shrink-0" />
+                  <span>
+                    {formatBRL(campanha.totalPendente)} aguardando validação da ONG (ainda fora do saldo)
+                  </span>
+                </div>
+              )}
+
               {/* Animated Tabs */}
               <div
                 className="mt-4 grid gap-1 rounded-xl p-1"
@@ -421,14 +459,72 @@ export function CampaignDrawer({
                               <p className="text-xs" style={{ color: "var(--text-muted)" }}>
                                 {formatTimestamp(d.data)}
                               </p>
+                              <p
+                                className="font-mono-code truncate text-[10px]"
+                                style={{ color: "var(--text-muted)" }}
+                                title={d.comprovantePix}
+                              >
+                                Pix {d.comprovantePix}
+                              </p>
                             </div>
                           </div>
-                          <span
-                            className="tabular-nums shrink-0 text-sm font-semibold"
-                            style={{ color: "var(--accent)" }}
-                          >
-                            +{formatBRL(d.valor)}
-                          </span>
+                          <div className="flex shrink-0 flex-col items-end gap-1.5">
+                            <span
+                              className="tabular-nums text-sm font-semibold"
+                              style={{
+                                color:
+                                  d.status === "confirmada"
+                                    ? "var(--accent)"
+                                    : "var(--text-muted)",
+                                textDecoration: d.status === "rejeitada" ? "line-through" : "none",
+                              }}
+                            >
+                              +{formatBRL(d.valor)}
+                            </span>
+                            <span
+                              className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium"
+                              style={
+                                d.status === "confirmada"
+                                  ? { backgroundColor: "var(--accent-soft)", color: "var(--accent)" }
+                                  : d.status === "pendente"
+                                    ? { backgroundColor: "var(--amber-soft)", color: "var(--amber)" }
+                                    : { backgroundColor: "rgba(239, 68, 68, 0.12)", color: "#f87171" }
+                              }
+                            >
+                              {d.status === "confirmada" ? (
+                                <CheckCircle2 className="h-3 w-3" />
+                              ) : d.status === "pendente" ? (
+                                <Clock className="h-3 w-3" />
+                              ) : (
+                                <X className="h-3 w-3" />
+                              )}
+                              {d.status === "confirmada"
+                                ? "Confirmada"
+                                : d.status === "pendente"
+                                  ? "Pendente"
+                                  : "Rejeitada"}
+                            </span>
+                            {canAdmin && d.status === "pendente" && (
+                              <div className="flex gap-1.5">
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  onClick={() => handleValidar(d.indice, true)}
+                                  className="btn-primary cursor-pointer rounded-md px-2 py-0.5 text-[11px] font-semibold disabled:opacity-50"
+                                >
+                                  Confirmar
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  onClick={() => handleValidar(d.indice, false)}
+                                  className="btn-ghost cursor-pointer rounded-md px-2 py-0.5 text-[11px] font-semibold disabled:opacity-50"
+                                >
+                                  Rejeitar
+                                </button>
+                              </div>
+                            )}
+                          </div>
                         </li>
                       ))}
                     </ul>
@@ -530,7 +626,7 @@ export function CampaignDrawer({
                   <div>
                     <h3 className="text-base font-semibold">Registrar doação</h3>
                     <p className="mt-1 text-xs leading-relaxed" style={{ color: "var(--text-secondary)" }}>
-                      O pagamento em si (como um Pix) acontece fora daqui. Este registro só salva na blockchain a sua carteira, o valor em reais e a data.
+                      Faça o Pix para a ONG e informe aqui o código do comprovante (ID E2E, com 32 caracteres e começando com "E"). A doação fica pendente e só entra no saldo depois que a ONG conferir o Pix no extrato.
                     </p>
                   </div>
 
@@ -569,6 +665,27 @@ export function CampaignDrawer({
                       placeholder="Ex.: 250"
                       className="field-input tabular-nums w-full px-3.5 py-2.5 text-sm"
                     />
+                  </div>
+
+                  <div>
+                    <label htmlFor="comprovante-pix" className="mb-1.5 block text-sm font-medium">
+                      Código do comprovante Pix (ID E2E)
+                    </label>
+                    <input
+                      id="comprovante-pix"
+                      type="text"
+                      required
+                      maxLength={32}
+                      value={comprovantePix}
+                      onChange={(e) => setComprovantePix(e.target.value)}
+                      placeholder="Ex.: E00000000202612031000ABCDEF00001"
+                      className="field-input font-mono-code w-full px-3.5 py-2.5 text-xs"
+                    />
+                    {comprovantePix && !pixValido && (
+                      <p className="mt-1 text-[11px]" style={{ color: "var(--amber)" }}>
+                        O código precisa ter 32 caracteres (letras e números) e começar com "E".
+                      </p>
+                    )}
                   </div>
 
                   {/* Quick amount pills */}
@@ -610,10 +727,10 @@ export function CampaignDrawer({
                   ) : (
                     <button
                       type="submit"
-                      disabled={busy}
+                      disabled={busy || !pixValido}
                       className="btn-primary w-full cursor-pointer rounded-lg py-2.5 text-sm font-semibold disabled:opacity-50"
                     >
-                      {busy ? "Aguardando confirmação..." : "Confirmar doação"}
+                      {busy ? "Aguardando confirmação..." : "Registrar doação (pendente)"}
                     </button>
                   )}
                 </form>

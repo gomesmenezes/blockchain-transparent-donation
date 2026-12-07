@@ -628,6 +628,8 @@ export default function App() {
         onClose={() => setSelectedId(null)}
         fetchDetails={bc.fetchCampaignDetails}
         onDoar={bc.doar}
+        onConfirmarDoacao={bc.confirmarDoacao}
+        onRejeitarDoacao={bc.rejeitarDoacao}
         onRegistrarGasto={bc.registrarGasto}
         onEncerrar={bc.encerrarCampanha}
       />
