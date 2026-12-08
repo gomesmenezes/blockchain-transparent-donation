@@ -163,6 +163,14 @@ export function CampaignCard({
               {campanha.gastosCount === 1 ? "comprovante" : "comprovantes"}
             </span>
           </span>
+          {campanha.totalPendente > 0 && (
+            <span
+              className="tabular-nums inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium"
+              style={{ backgroundColor: "var(--amber-soft)", color: "var(--amber)" }}
+            >
+              {formatBRL(campanha.totalPendente)} pendente
+            </span>
+          )}
         </div>
 
         {/* Animated emerald progress bar */}

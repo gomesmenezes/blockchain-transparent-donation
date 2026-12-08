@@ -2,22 +2,33 @@
 pragma solidity ^0.8.20;
 
 /// @notice Histórico público de doações e gastos declarados por campanha.
-/// @dev Valores em reais inteiros. Os pagamentos ocorrem fora do contrato.
+/// @dev Valores em reais inteiros. Os pagamentos (Pix) ocorrem fora do contrato.
+/// Fase 2: toda doação entra como PENDENTE, com o código E2E do comprovante Pix,
+/// e só passa a contar no arrecadado/saldo depois que a ONG confere o extrato e confirma.
 contract DoacoesTransparentes {
+    enum StatusDoacao {
+        Pendente,
+        Confirmada,
+        Rejeitada
+    }
+
     struct Campanha {
         uint id;
         string nome;
         uint meta;
-        uint totalArrecadado;
+        uint totalArrecadado; // soma apenas das doações CONFIRMADAS
         uint totalGasto;
         bool aberta;
         uint dataCriacao;
+        uint totalPendente; // soma das doações aguardando validação
     }
 
     struct Doacao {
         address doador;
         uint valor;
         uint data;
+        string comprovantePix; // ID E2E do Pix (32 caracteres, começa com "E")
+        StatusDoacao status;
     }
 
     struct Gasto {
@@ -35,8 +46,13 @@ contract DoacoesTransparentes {
     mapping(uint => Doacao[]) private doacoes;
     mapping(uint => Gasto[]) private gastos;
 
+    /// @dev Impede que o mesmo comprovante Pix seja usado em duas doações.
+    mapping(bytes32 => bool) public comprovanteUtilizado;
+
     event CampanhaCriada(uint indexed id, string nome, uint meta);
-    event DoacaoRegistrada(uint indexed idCampanha, address indexed doador, uint valor);
+    event DoacaoRegistrada(uint indexed idCampanha, address indexed doador, uint valor, string comprovantePix);
+    event DoacaoConfirmada(uint indexed idCampanha, uint indexed indiceDoacao, uint valor);
+    event DoacaoRejeitada(uint indexed idCampanha, uint indexed indiceDoacao, uint valor);
     event GastoRegistrado(uint indexed idCampanha, uint valor, string descricao, address destinatario);
     event CampanhaEncerrada(uint indexed id);
 
@@ -67,21 +83,68 @@ contract DoacoesTransparentes {
             totalArrecadado: 0,
             totalGasto: 0,
             aberta: true,
-            dataCriacao: block.timestamp
+            dataCriacao: block.timestamp,
+            totalPendente: 0
         });
 
         emit CampanhaCriada(totalCampanhas, _nome, _meta);
     }
 
-    function doar(uint _idCampanha, uint _valor) public campanhaExiste(_idCampanha) {
+    /// @notice Registra uma doação PENDENTE. Ela só entra no saldo após confirmarDoacao.
+    function doar(uint _idCampanha, uint _valor, string memory _comprovantePix)
+        public
+        campanhaExiste(_idCampanha)
+    {
         Campanha storage c = campanhas[_idCampanha];
         require(c.aberta, "Campanha encerrada");
         require(_valor > 0, "Valor da doacao deve ser maior que zero");
 
-        c.totalArrecadado += _valor;
-        doacoes[_idCampanha].push(Doacao(msg.sender, _valor, block.timestamp));
+        bytes memory pix = bytes(_comprovantePix);
+        require(pix.length == 32 && pix[0] == "E", "Comprovante Pix invalido");
 
-        emit DoacaoRegistrada(_idCampanha, msg.sender, _valor);
+        bytes32 chave = keccak256(pix);
+        require(!comprovanteUtilizado[chave], "Comprovante Pix ja utilizado");
+        comprovanteUtilizado[chave] = true;
+
+        c.totalPendente += _valor;
+        doacoes[_idCampanha].push(
+            Doacao(msg.sender, _valor, block.timestamp, _comprovantePix, StatusDoacao.Pendente)
+        );
+
+        emit DoacaoRegistrada(_idCampanha, msg.sender, _valor, _comprovantePix);
+    }
+
+    /// @notice A ONG confere o Pix no extrato bancário e confirma a doação.
+    function confirmarDoacao(uint _idCampanha, uint _indiceDoacao)
+        public
+        somenteONG
+        campanhaExiste(_idCampanha)
+    {
+        Doacao storage d = _doacaoPendente(_idCampanha, _indiceDoacao);
+        Campanha storage c = campanhas[_idCampanha];
+
+        d.status = StatusDoacao.Confirmada;
+        c.totalPendente -= d.valor;
+        c.totalArrecadado += d.valor;
+
+        emit DoacaoConfirmada(_idCampanha, _indiceDoacao, d.valor);
+    }
+
+    /// @notice A ONG rejeita uma doação cujo Pix não aparece no extrato.
+    /// @dev O comprovante é liberado para o doador poder corrigir e registrar de novo.
+    function rejeitarDoacao(uint _idCampanha, uint _indiceDoacao)
+        public
+        somenteONG
+        campanhaExiste(_idCampanha)
+    {
+        Doacao storage d = _doacaoPendente(_idCampanha, _indiceDoacao);
+        Campanha storage c = campanhas[_idCampanha];
+
+        d.status = StatusDoacao.Rejeitada;
+        c.totalPendente -= d.valor;
+        comprovanteUtilizado[keccak256(bytes(d.comprovantePix))] = false;
+
+        emit DoacaoRejeitada(_idCampanha, _indiceDoacao, d.valor);
     }
 
     function registrarGasto(
@@ -93,6 +156,7 @@ contract DoacoesTransparentes {
     ) public somenteONG campanhaExiste(_idCampanha) {
         Campanha storage c = campanhas[_idCampanha];
         require(_valor > 0, "Valor deve ser maior que zero");
+        // Doações pendentes NÃO entram no saldo: só o que foi confirmado pode ser gasto.
         require(_valor <= c.totalArrecadado - c.totalGasto, "Saldo insuficiente na campanha");
         require(bytes(_descricao).length > 0, "Descricao obrigatoria");
         require(_destinatario != address(0), "Destinatario invalido");
@@ -104,7 +168,7 @@ contract DoacoesTransparentes {
         emit GastoRegistrado(_idCampanha, _valor, _descricao, _destinatario);
     }
 
-    /// @notice A ONG pode registrar despesas mesmo depois do encerramento.
+    /// @notice A ONG pode registrar despesas e validar doações mesmo depois do encerramento.
     function encerrarCampanha(uint _idCampanha) public somenteONG campanhaExiste(_idCampanha) {
         require(campanhas[_idCampanha].aberta, "Campanha ja esta encerrada");
         campanhas[_idCampanha].aberta = false;
@@ -130,5 +194,12 @@ contract DoacoesTransparentes {
 
     function metaAtingida(uint _idCampanha) public view campanhaExiste(_idCampanha) returns (bool) {
         return campanhas[_idCampanha].totalArrecadado >= campanhas[_idCampanha].meta;
+    }
+
+    function _doacaoPendente(uint _idCampanha, uint _indiceDoacao) private view returns (Doacao storage) {
+        require(_indiceDoacao < doacoes[_idCampanha].length, "Doacao nao existe");
+        Doacao storage d = doacoes[_idCampanha][_indiceDoacao];
+        require(d.status == StatusDoacao.Pendente, "Doacao ja foi validada");
+        return d;
     }
 }

@@ -286,6 +286,7 @@ export function useDoacoesContract() {
           meta: Number(raw.meta),
           totalArrecadado: Number(raw.totalArrecadado),
           totalGasto: Number(raw.totalGasto),
+          totalPendente: Number(raw.totalPendente),
           saldo: Number(saldoBig),
           aberta: Boolean(raw.aberta),
           metaAtingida: Boolean(atingida),
@@ -295,10 +296,12 @@ export function useDoacoesContract() {
         });
       }
 
-      // Query all 4 event types for audit feed
-      const [evCriadas, evDoacoes, evGastos, evEncerradas] = await Promise.all([
+      // Query all event types for audit feed
+      const [evCriadas, evDoacoes, evConfirmadas, evRejeitadas, evGastos, evEncerradas] = await Promise.all([
         contract.queryFilter(contract.filters.CampanhaCriada(), 0, "latest"),
         contract.queryFilter(contract.filters.DoacaoRegistrada(), 0, "latest"),
+        contract.queryFilter(contract.filters.DoacaoConfirmada(), 0, "latest"),
+        contract.queryFilter(contract.filters.DoacaoRejeitada(), 0, "latest"),
         contract.queryFilter(contract.filters.GastoRegistrado(), 0, "latest"),
         contract.queryFilter(contract.filters.CampanhaEncerrada(), 0, "latest"),
       ]);
@@ -329,8 +332,34 @@ export function useDoacoesContract() {
             type: "DoacaoRegistrada",
             blockNumber: log.blockNumber,
             transactionHash: log.transactionHash,
-            summary: `Doação de ${formatBRL(Number(log.args[2]))} na campanha #${cid}`,
-            detail: `Doador: ${shortenAddress(String(log.args[1]))}`,
+            summary: `Doação de ${formatBRL(Number(log.args[2]))} na campanha #${cid} (pendente)`,
+            detail: `Doador: ${shortenAddress(String(log.args[1]))} · Pix ${String(log.args[3])}`,
+          });
+        }
+      }
+
+      for (const log of evConfirmadas) {
+        if ("args" in log && log.args) {
+          parsedEvents.push({
+            id: `${log.transactionHash}-${log.index}`,
+            type: "DoacaoConfirmada",
+            blockNumber: log.blockNumber,
+            transactionHash: log.transactionHash,
+            summary: `Doação de ${formatBRL(Number(log.args[2]))} confirmada na campanha #${Number(log.args[0])}`,
+            detail: "A ONG conferiu o Pix no extrato. O valor entrou no saldo.",
+          });
+        }
+      }
+
+      for (const log of evRejeitadas) {
+        if ("args" in log && log.args) {
+          parsedEvents.push({
+            id: `${log.transactionHash}-${log.index}`,
+            type: "DoacaoRejeitada",
+            blockNumber: log.blockNumber,
+            transactionHash: log.transactionHash,
+            summary: `Doação de ${formatBRL(Number(log.args[2]))} rejeitada na campanha #${Number(log.args[0])}`,
+            detail: "O Pix não foi encontrado no extrato. O valor não entrou no saldo.",
           });
         }
       }
@@ -389,12 +418,27 @@ export function useDoacoesContract() {
         contract.listarGastos(idCampanha),
       ]);
 
+      const STATUS: Doacao["status"][] = ["pendente", "confirmada", "rejeitada"];
       const doacoes: Doacao[] = rawDoacoes
-        .map((d: { doador: string; valor: bigint; data: bigint }) => ({
-          doador: ethers.getAddress(d.doador),
-          valor: Number(d.valor),
-          data: Number(d.data),
-        }))
+        .map(
+          (
+            d: {
+              doador: string;
+              valor: bigint;
+              data: bigint;
+              comprovantePix: string;
+              status: bigint;
+            },
+            indice: number
+          ) => ({
+            indice,
+            doador: ethers.getAddress(d.doador),
+            valor: Number(d.valor),
+            data: Number(d.data),
+            comprovantePix: String(d.comprovantePix),
+            status: STATUS[Number(d.status)] ?? "pendente",
+          })
+        )
         .reverse();
 
       const gastos: Gasto[] = rawGastos
@@ -585,8 +629,22 @@ export function useDoacoesContract() {
   );
 
   const doar = useCallback(
-    (idCampanha: number, valor: number) =>
-      executeTx("Registrar doação", (c) => c.doar(BigInt(idCampanha), BigInt(valor))),
+    (idCampanha: number, valor: number, comprovantePix: string) =>
+      executeTx("Registrar doação", (c) =>
+        c.doar(BigInt(idCampanha), BigInt(valor), comprovantePix.trim().toUpperCase())
+      ),
+    [executeTx]
+  );
+
+  const confirmarDoacao = useCallback(
+    (idCampanha: number, indice: number) =>
+      executeTx("Confirmar doação", (c) => c.confirmarDoacao(BigInt(idCampanha), BigInt(indice))),
+    [executeTx]
+  );
+
+  const rejeitarDoacao = useCallback(
+    (idCampanha: number, indice: number) =>
+      executeTx("Rejeitar doação", (c) => c.rejeitarDoacao(BigInt(idCampanha), BigInt(indice))),
     [executeTx]
   );
 
@@ -705,6 +763,8 @@ export function useDoacoesContract() {
     fetchCampaignDetails,
     criarCampanha,
     doar,
+    confirmarDoacao,
+    rejeitarDoacao,
     registrarGasto,
     encerrarCampanha,
   };

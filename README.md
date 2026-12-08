@@ -21,6 +21,7 @@ Aplicação web (dApp) para registrar e acompanhar campanhas, doações e gastos
 - [Sobre o projeto](#sobre-o-projeto)
 - [Como funciona a integração](#como-funciona-a-integração)
 - [Quem pode fazer o quê](#quem-pode-fazer-o-quê)
+- [Validação das doações (Fase 2)](#validação-das-doações-fase-2)
 - [Contrato inteligente](#contrato-inteligente)
 - [Estrutura do repositório](#estrutura-do-repositório)
 - [Como rodar o projeto](#como-rodar-o-projeto)
@@ -71,6 +72,19 @@ A tela muda conforme a carteira conectada, comparando o endereço atual com o en
 
 No botão de detalhes da rede, no topo da tela, também dá para conferir o endereço do contrato, acompanhar os registros em tempo real e testar o bloqueio `somenteONG` usando uma conta de doador para ver o contrato recusar a operação na hora.
 
+## Validação das doações (Fase 2)
+
+Na Fase 1, qualquer carteira podia informar um valor de doação sem comprovar o pagamento, e esse valor já entrava no saldo. Na Fase 2, toda doação passa por validação:
+
+1. **Doador:** faz o Pix para a ONG e registra a doação informando o valor e o **código do comprovante Pix (ID E2E)**, com 32 caracteres e começando com `E`. A doação entra como **Pendente**.
+2. **Contrato:** recusa comprovante em formato inválido e comprovante já utilizado em outra doação.
+3. **ONG:** confere o Pix no extrato bancário e **confirma** a doação (o valor entra em `totalArrecadado` e no saldo) ou **rejeita** (o valor é descartado e o comprovante é liberado para correção).
+4. **Saldo:** doações pendentes não contam na meta nem no saldo, então a ONG não consegue lançar gastos com dinheiro que não foi confirmado.
+
+Todas as etapas ficam registradas na blockchain (`DoacaoRegistrada`, `DoacaoConfirmada`, `DoacaoRejeitada`), e qualquer pessoa consegue auditar o status de cada doação.
+
+**Limitação:** a blockchain não acessa o sistema bancário. Por isso, a conferência do Pix é feita pela ONG, que fica pública e auditável. Uma evolução possível é usar um oráculo ou a API Pix do banco para confirmar automaticamente.
+
 ## Contrato inteligente
 
 O código fica em [`contracts/DoacoesTransparentes.sol`](contracts/DoacoesTransparentes.sol). A versão original entregue na Fase 1 continua na raiz em [`DoacoesTransparentes.sol`](DoacoesTransparentes.sol).
@@ -80,7 +94,9 @@ O código fica em [`contracts/DoacoesTransparentes.sol`](contracts/DoacoesTransp
 | Função | Quem pode chamar | O que faz |
 | :--- | :--- | :--- |
 | `criarCampanha(string _nome, uint _meta)` | `somenteONG` | Abre uma nova campanha com meta maior que zero. |
-| `doar(uint _idCampanha, uint _valor)` | Qualquer conta | Registra uma doação em reais inteiros numa campanha aberta. |
+| `doar(uint _idCampanha, uint _valor, string _comprovantePix)` | Qualquer conta | Registra uma doação **pendente** numa campanha aberta, com o ID E2E do Pix (32 caracteres, começa com `E`, sem repetir). |
+| `confirmarDoacao(uint _idCampanha, uint _indiceDoacao)` | `somenteONG` | Confirma uma doação pendente após conferir o extrato. O valor entra no arrecadado e no saldo. |
+| `rejeitarDoacao(uint _idCampanha, uint _indiceDoacao)` | `somenteONG` | Rejeita uma doação pendente. O valor não entra no saldo e o comprovante é liberado. |
 | `registrarGasto(uint _idCampanha, uint _valor, string _descricao, address _destinatario, string _referenciaComprovante)` | `somenteONG` | Lança um gasto com comprovante (`NF-...`), desde que `_valor <= saldo`. Funciona mesmo depois de encerrar a campanha. |
 | `encerrarCampanha(uint _idCampanha)` | `somenteONG` | Fecha a campanha para novas doações, mas deixa a ONG continuar lançando gastos do saldo que sobrou. |
 
@@ -88,16 +104,19 @@ O código fica em [`contracts/DoacoesTransparentes.sol`](contracts/DoacoesTransp
 
 - `ong()`: devolve o endereço da carteira da ONG.
 - `totalCampanhas()`: mostra quantas campanhas já foram criadas.
-- `consultarCampanha(uint _idCampanha)`: traz todos os dados de uma campanha e recusa IDs que não existem.
+- `consultarCampanha(uint _idCampanha)`: traz todos os dados de uma campanha (incluindo `totalPendente`) e recusa IDs que não existem.
 - `saldoCampanha(uint _idCampanha)`: calcula `totalArrecadado - totalGasto`.
-- `listarDoacoes(uint _idCampanha)`: lista todas as doações (`doador`, `valor`, `data`).
+- `listarDoacoes(uint _idCampanha)`: lista todas as doações (`doador`, `valor`, `data`, `comprovantePix`, `status`: 0 Pendente, 1 Confirmada, 2 Rejeitada).
+- `comprovanteUtilizado(bytes32 _hash)`: diz se um comprovante Pix já foi usado.
 - `listarGastos(uint _idCampanha)`: lista todos os gastos (`valor`, `descricao`, `destinatario`, `referenciaComprovante`, `data`).
 - `metaAtingida(uint _idCampanha)`: diz se `totalArrecadado >= meta`.
 
 ### Eventos emitidos
 
 - `CampanhaCriada(uint indexed id, string nome, uint meta)`
-- `DoacaoRegistrada(uint indexed idCampanha, address indexed doador, uint valor)`
+- `DoacaoRegistrada(uint indexed idCampanha, address indexed doador, uint valor, string comprovantePix)`
+- `DoacaoConfirmada(uint indexed idCampanha, uint indexed indiceDoacao, uint valor)`
+- `DoacaoRejeitada(uint indexed idCampanha, uint indexed indiceDoacao, uint valor)`
 - `GastoRegistrado(uint indexed idCampanha, uint valor, string descricao, address destinatario)`
 - `CampanhaEncerrada(uint indexed id)`
 
@@ -179,7 +198,7 @@ npm run deploy:local
 
 Esse comando envia `DoacoesTransparentes.sol` para a rede `localhost` e roda `scripts/sync-frontend.mjs`, gravando o endereço do contrato e a ABI em `frontend/src/contracts/DoacoesTransparentes.json`.
 
-Se quiser já começar com 3 campanhas de exemplo (incluindo cestas básicas com doações e nota `NF-12345`), rode também:
+Se quiser já começar com 3 campanhas de exemplo (incluindo cestas básicas com doações confirmadas, uma doação pendente de R$ 300 e nota `NF-12345`), rode também:
 
 ```bash
 npm run seed:local
@@ -230,7 +249,8 @@ O arquivo [`test/DoacoesTransparentes.ts`](test/DoacoesTransparentes.ts) testa a
 - Se a carteira que publica o contrato vira automaticamente a `ong` no `constructor()`.
 - O fluxo completo: criar campanha, fazer doações, consultar saldo, checar `metaAtingida`, lançar gasto com comprovante e listar históricos.
 - Os bloqueios de erro: `somenteONG`, gasto maior que o saldo, valor zero e campanha que não existe.
-- O encerramento: impedir novas doações, mas deixar a ONG lançar gastos dentro do saldo restante.
+- O encerramento: impedir novas doações, mas deixar a ONG validar pendentes e lançar gastos dentro do saldo restante.
+- A validação (Fase 2): doação sem confirmação fica pendente e não libera gasto; a ONG confirma ou rejeita; comprovante Pix inválido ou repetido é recusado; só a ONG valida.
 
 ## Fundamentos técnicos (Fase 2)
 
